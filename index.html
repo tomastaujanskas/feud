@@ -343,7 +343,13 @@ i{color:var(--mute)}
 .sbox .qt b{color:var(--gold);font-family:Anton;margin-left:8px}
 .sbox .gold{min-height:60px;font-size:20px}
 .sheet.center{align-items:center}
-.sbox.pop{gap:12px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.sbox.pop{gap:12px;box-shadow:0 20px 60px rgba(0,0,0,.6);max-height:calc(100vh - 24px);overflow-y:auto}
+.spicks{display:grid;gap:6px}
+.spick{display:grid;grid-template-columns:30px 1fr auto;align-items:center;gap:10px;text-align:left;min-height:52px;background:#0b1648;border:2px solid var(--line)}
+.spick .n{font-family:Anton;color:var(--mute);font-size:18px;text-align:center}
+.spick .t{font:600 19px/1.15 'Barlow Condensed',sans-serif;text-transform:uppercase}
+.spick .p{font-family:Anton;font-size:22px;color:var(--gold)}
+@media(min-width:700px){.spicks{grid-template-columns:1fr 1fr}}
 .sbox.pop h3{margin:0;font:700 26px/1.15 'Barlow Condensed',sans-serif;text-transform:uppercase}
 .sbox.pop .hint{margin:0}
 .sbox.pop .wide{min-height:52px;font-size:18px}
@@ -759,6 +765,7 @@ const ACT = {
   snap(); n.forEach((v, i) => { if(v) G.teams[i] = v; }); saveG();
   H.started = true; H.mode = 'title'; fx('fanfare'); push(); toast(G.teams[0] + ' vs ' + G.teams[1]);
  },
+ stealpick(b){ const i = +b.dataset.i; if(H.phase !== 'steal' || H.rev[i]) return; answerBy(i, 1 - H.ctrl); },
  ack(b){ H.ack[b.dataset.v] = true; ls.set('ff_live', H); renderHost(); },
  noticeok(){ H.notice = null; ls.set('ff_live', H); renderHost(); },
  donerest(){ H.ack.done = true; ACT.rest(); },
@@ -995,11 +1002,13 @@ function popFor(){
    <button class="gold wide" data-act="choose" data-v="play">${nm(H.foWin)} play</button>
    <button class="wide" data-act="choose" data-v="pass">Pass to ${nm(1 - H.foWin)}</button>
    <button class="ghost wide" data-act="undo">Undo last answer</button>`};
- if(H.phase === 'steal' && !H.ack.steal) return {key: 'steal', html: `<p class="lbl">Three strikes</p><h3>Steal! ${nm(1 - H.ctrl)} get one guess</h3>
-   <p class="hint">Let them confer, then hear their one answer. Is it on the board?</p>
-   <button class="gold wide" data-act="ack" data-v="steal">Yes, let me pick it</button>
-   <button class="xbtn wide" data-act="stealfail">No: bank goes to ${nm(H.ctrl)}</button>
-   <button class="ghost wide" data-act="undo">Undo the last strike</button>`};
+ if(H.phase === 'steal'){ const r = R();
+  const hidden = r.a.map((a,i) => [a,i]).filter(([a,i]) => !H.rev[i]);
+  return {key: 'steal', html: `<p class="lbl">Three strikes · bank ${curBank()}</p><h3>Steal! ${nm(1 - H.ctrl)} get one guess</h3>
+   <p class="hint">Let them confer, then hear their one answer. If it matches one of these, tap it:</p>
+   <div class="spicks">${hidden.map(([a,i]) => `<button class="spick" data-act="stealpick" data-i="${i}"><span class="n">${i+1}</span><span class="t">${esc(a[0]) || 'Blank answer'}</span><span class="p">${num(a[1])}</span></button>`).join('')}</div>
+   <button class="xbtn wide" data-act="stealfail">Not on the board: bank goes to ${nm(H.ctrl)}</button>
+   <button class="ghost wide" data-act="undo">Undo the last strike</button>`}; }
  if(H.phase === 'done' && !H.ack.done){ const left = R().a.some((a,i) => !H.rev[i]), last = H.ri + 1 >= G.rounds.length;
   return {key: 'done', html: `<p class="lbl">Round ${H.ri + 1} over</p><h3>${nm(H.bankTo)} win ${H.banked} points</h3>
    <p class="hint">Scores: ${nm(0)} ${H.scores[0]} · ${nm(1)} ${H.scores[1]}</p>
