@@ -247,7 +247,11 @@ i{color:var(--mute)}
 .hrow{display:flex;align-items:center;gap:10px;padding:10px 14px 6px}
 .hrow b{font:700 20px 'Barlow Condensed',sans-serif;text-transform:uppercase;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pill{font-size:13px;padding:4px 10px;border-radius:99px;background:#0b1648;border:1px solid var(--line);white-space:nowrap}
-#musBtn{white-space:nowrap}#musBtn.mon{border-color:var(--gold);color:var(--gold)}
+#musBtn{white-space:nowrap}
+#musMenu{position:fixed;z-index:40;display:grid;gap:4px;width:min(280px,calc(100vw - 16px));background:var(--panel);border:2px solid var(--gold);border-radius:14px;padding:10px;box-shadow:0 16px 40px rgba(0,0,0,.6)}
+#musMenu button{text-align:left;min-height:46px}
+#musMenu button.sel{background:var(--gold);color:#1a1300;border-color:var(--gold)}
+#musMenu .lbl{margin:2px 4px 4px}#musBtn.mon{border-color:var(--gold);color:var(--gold)}
 .pill.ok{border-color:var(--green);color:var(--green)}
 .tabs{display:flex;gap:4px;padding:0 10px 8px;overflow-x:auto}
 .tabs button{flex:1;border-radius:10px;background:transparent;border-color:transparent;color:var(--mute);white-space:nowrap}
@@ -678,7 +682,7 @@ function toast(t){ const el = $('#toast'); el.textContent = t; el.classList.add(
 function pub(){
  const r = R(), F = H.fm;
  const lit = H.phase === 'steal' ? 1 - H.ctrl : H.phase === 'choose' ? H.foWin : H.phase === 'faceoff' ? -1 : H.ctrl;
- return {ts: Date.now(), music: H.music !== false, mode: H.mode, title: G.title, ctrl: lit, phase: H.phase, winner: H.winner, x: H.x, fx: H.fx,
+ return {ts: Date.now(), music: H.music !== false, musVol: H.musVol == null ? 'auto' : H.musVol, mode: H.mode, title: G.title, ctrl: lit, phase: H.phase, winner: H.winner, x: H.x, fx: H.fx,
   teams: [0,1].map(i => ({n: G.teams[i], s: H.scores[i]})),
   round: {i: H.ri + 1, of: G.rounds.length, m: r.m || 1, q: H.showQ && H.qOn ? r.q : '', n: r.a.length,
    slots: r.a.map((a,i) => H.rev[i] ? {t: a[0], p: num(a[1])} : null), strikes: H.strikes, bank: curBank(), aw: H.awarded ? H.bankTo : -1},
@@ -789,7 +793,9 @@ const ACT = {
  resetmatch(b){ if(!arm(b)) return; snap(); const keep = H.showQ; H = fresh(); H.showQ = keep; push(); toast('Scores reset'); },
  mup(){ const f = $('#musFile'); f.value = ''; f.click(); },
  mdel(b){ if(!arm(b)) return; musRec = null; musName = ''; idb('readwrite', st => st.delete('music')).catch(() => {}); musSend(null); renderHost(); toast('Music removed'); },
- musbtn(){ snap(); H.music = H.music === false; push(); toast(H.music ? 'Music on' : 'Music off'); },
+ musbtn(){ musMenu = !musMenu; renderMusMenu(); },
+ musset(b){ snap(); const v = b.dataset.v; if(v === 'off') H.music = false; else { H.music = true; H.musVol = v === 'auto' ? null : +v; }
+  musMenu = false; renderMusMenu(); push(); toast(v === 'off' ? 'Music off' : v === 'auto' ? 'Music: automatic volume' : 'Music at ' + v + '%'); },
  mtog(b){ snap(); H.music = b.checked; push(); },
  stest(b){ ac(); const z = SLOTS.find(s => s[0] === b.dataset.v); if(!z) return; const a = clip(z[0]); if(a) playClip(a, z[2]); else synth(z[2]); },
  sup(b){ sndTarget = b.dataset.v; const f = $('#sndFile'); f.value = ''; f.click(); },
@@ -1067,11 +1073,23 @@ function renderPop(){
  el.innerHTML = `<div class="sheet center" role="dialog" aria-modal="true"><div class="sbox pop">${p.html}</div></div>`;
  const f = el.querySelector('input'); if(f) setTimeout(() => f.focus(), 50);
 }
+let musMenu = false;
+function renderMusMenu(){
+ let m = $('#musMenu');
+ if(!musMenu){ if(m) m.remove(); return; }
+ if(!m){ m = document.createElement('div'); m.id = 'musMenu'; m.setAttribute('role', 'menu'); document.body.appendChild(m); }
+ const cur = H.music === false ? 'off' : H.musVol == null ? 'auto' : String(H.musVol);
+ const opts = [['auto', 'Auto: 70% on title & winner, 5% in play'], ['5', '5%'], ['10', '10%'], ['40', '40%'], ['80', '80%'], ['100', '100%'], ['off', 'Off']];
+ m.innerHTML = '<p class="lbl">Music volume on the TV</p>' + opts.map(([v, l]) => `<button role="menuitemradio" aria-checked="${v === cur}" class="${v === cur ? 'sel' : ''}" data-act="musset" data-v="${v}">${l}</button>`).join('');
+ const r = $('#musBtn').getBoundingClientRect();
+ m.style.top = (r.bottom + 6) + 'px'; m.style.right = Math.max(8, innerWidth - r.right) + 'px';
+}
+document.addEventListener('click', e => { if(musMenu && !e.target.closest('#musMenu,#musBtn')){ musMenu = false; renderMusMenu(); } }, true);
 function renderHost(force){
  $('#hTitle').textContent = G.title;
  document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('sel', b.dataset.v === tab));
  $('#undoBtn').disabled = !hist.length;
- { const mb = $('#musBtn'), on = H.music !== false; mb.hidden = !SA; mb.textContent = on ? '♪ Music on' : '♪ Music off'; mb.setAttribute('aria-pressed', on ? 'true' : 'false'); mb.classList.toggle('mon', on); }
+ { const mb = $('#musBtn'), on = H.music !== false; mb.hidden = !SA; mb.textContent = !on ? '♪ Off' : H.musVol == null ? '♪ Auto' : '♪ ' + H.musVol + '%'; mb.setAttribute('aria-pressed', on ? 'true' : 'false'); mb.classList.toggle('mon', on); }
  const hp = $('#hp');
  if(tab === 'edit'){ renderPop(); if(force || !editBuilt){ if(pvNode && pvNode.parentNode) pvNode.remove(); hp.innerHTML = editHTML(); editBuilt = true; } else { const l = $('#libl'); if(l) l.innerHTML = libHTML(); } return; }
  editBuilt = false;
@@ -1209,7 +1227,8 @@ function musTry(){
 function musFollow(){
  if(!mus) return;
  const on = audioOn && cur && cur.music !== false;
- const target = !on ? 0 : (cur.mode === 'title' || cur.mode === 'end') ? .7 : .05;
+ const mv = Number(cur && cur.musVol);
+ const target = !on ? 0 : (mv >= 0 && mv <= 100) ? mv / 100 : (cur.mode === 'title' || cur.mode === 'end') ? .7 : .05;
  if(on && mus.paused) mus.play().catch(() => {});
  clearInterval(musVolT);
  musVolT = setInterval(() => {
