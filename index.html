@@ -144,6 +144,7 @@ window.__FEUD_STANDALONE = true;
       return;
     }
     if(isHost) return;
+    if(sub.startsWith('m/')){ if(window.__feudMusic) try { window.__feudMusic(sub.slice(2), m); } catch(e){} return; }
     if(sub.startsWith('e/')){
       const tp = sub.slice(2); let data; try { data = JSON.parse(m); } catch(e){ return; }
       (onH[tp] || []).forEach(f => f(Object.assign({topic: tp, data, peer: 'other', isMe: false, sameTab: false}, base)));
@@ -158,7 +159,7 @@ window.__FEUD_STANDALONE = true;
     if(!code) return;
     topic = 'feudnight/v2/' + code.toLowerCase();
     const me = isHost ? 'host' : 'tv';
-    const subs = isHost ? [topic + '/tv'] : [topic + '/host', topic + '/e/#', topic + '/d/#'];
+    const subs = isHost ? [topic + '/tv'] : [topic + '/host', topic + '/e/#', topic + '/d/#', topic + '/m/#'];
     stat('connecting');
     clients = BROKERS.map((url, i) => { const c = Mq(url, onMsg, upNow => {
       if(upNow){ announce(); retained.forEach((v, t) => { if(v.length <= BIG || i === 0) c.publish(t, v, true); }); if(!connected) stat(isHost ? 'notfound' : 'waiting'); }
@@ -190,7 +191,8 @@ window.__FEUD_STANDALONE = true;
   let started = false;
   window.__feud = {
     pair: c => { c = String(c).toUpperCase(); if(c === code && started){ wake(); return; } L.set('ff_lastcode', c); location.hash = '#host:' + c; location.reload(); },
-    code: () => code, status: () => status, isHost
+    code: () => code, status: () => status, isHost,
+    pub: (sub, payload, retain) => { if(topic) pub(sub, String(payload), !!retain); }
   };
   window.claude = {use: async n => {
     if(n === 'db') return db;
@@ -485,6 +487,7 @@ i{color:var(--mute)}
  <main id="hp"></main>
  <div id="pop"></div>
  <input type="file" id="sndFile" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.opus" hidden>
+ <input type="file" id="musFile" accept="audio/*,.mp3,.m4a,.aac,.ogg" hidden>
  <div class="toast" id="toast"></div>
 </div>
 
@@ -634,6 +637,19 @@ function route(){
 
 /* ================= HOST ================= */
 let sndTarget = null;
+/* background music: stored on this phone (IndexedDB), sent to the TV in chunks over the relay */
+let musName = '', musStat = '', musRec = null;
+const idb = (mode, fn) => new Promise((res, rej) => { try { const o = indexedDB.open('feudnight', 1); o.onupgradeneeded = () => o.result.createObjectStore('kv'); o.onerror = () => rej(o.error);
+ o.onsuccess = () => { const t = o.result.transaction('kv', mode), st = t.objectStore('kv'), r = fn(st); t.oncomplete = () => res(r && r.result); t.onerror = () => rej(t.error); }; } catch(e){ rej(e); } });
+const MCH = 45000;
+function musSend(rec){
+ if(!LINK || !LINK.pub) return;
+ if(!rec){ LINK.pub('m/meta', '', true); return; }
+ const n = Math.ceil(rec.data.length / MCH);
+ for(let i = 0; i < n; i++) LINK.pub('m/c' + i, rec.id + '|' + rec.data.slice(i * MCH, (i + 1) * MCH), true);
+ LINK.pub('m/meta', JSON.stringify({id: rec.id, n, type: rec.type, name: rec.name}), true);
+}
+function musLoad(){ idb('readonly', st => st.get('music')).then(rec => { if(rec && rec.data){ musRec = rec; musName = rec.name; musSend(rec); if(tab === 'tv') renderHost(); } }).catch(() => {}); }
 let G, H, tab, phoneSnd, lastPub = null, libDocs = [], tvCount = 0, roomOk = false;
 const hist = [];
 function norm(g){
@@ -661,7 +677,7 @@ function toast(t){ const el = $('#toast'); el.textContent = t; el.classList.add(
 function pub(){
  const r = R(), F = H.fm;
  const lit = H.phase === 'steal' ? 1 - H.ctrl : H.phase === 'choose' ? H.foWin : H.phase === 'faceoff' ? -1 : H.ctrl;
- return {ts: Date.now(), mode: H.mode, title: G.title, ctrl: lit, phase: H.phase, winner: H.winner, x: H.x, fx: H.fx,
+ return {ts: Date.now(), music: H.music !== false, mode: H.mode, title: G.title, ctrl: lit, phase: H.phase, winner: H.winner, x: H.x, fx: H.fx,
   teams: [0,1].map(i => ({n: G.teams[i], s: H.scores[i]})),
   round: {i: H.ri + 1, of: G.rounds.length, m: r.m || 1, q: H.showQ && H.qOn ? r.q : '', n: r.a.length,
    slots: r.a.map((a,i) => H.rev[i] ? {t: a[0], p: num(a[1])} : null), strikes: H.strikes, bank: curBank(), aw: H.awarded ? H.bankTo : -1},
@@ -765,6 +781,9 @@ const ACT = {
  tgo(){ const F = H.fm; if(F.run){ F.remain = timeLeft(); F.run = false; } else { if(F.remain <= 0) F.remain = F.dur * 1000; F.at = Date.now(); F.run = true; if(H.mode !== 'fm') H.mode = 'fm'; } push(); },
  fmclear(b){ if(!arm(b)) return; snap(); H.fm = fresh().fm; push(); },
  resetmatch(b){ if(!arm(b)) return; snap(); const keep = H.showQ; H = fresh(); H.showQ = keep; push(); toast('Scores reset'); },
+ mup(){ const f = $('#musFile'); f.value = ''; f.click(); },
+ mdel(b){ if(!arm(b)) return; musRec = null; musName = ''; idb('readwrite', st => st.delete('music')).catch(() => {}); musSend(null); renderHost(); toast('Music removed'); },
+ mtog(b){ snap(); H.music = b.checked; push(); },
  stest(b){ ac(); const z = SLOTS.find(s => s[0] === b.dataset.v); if(!z) return; const a = clip(z[0]); if(a) playClip(a, z[2]); else synth(z[2]); },
  sup(b){ sndTarget = b.dataset.v; const f = $('#sndFile'); f.value = ''; f.click(); },
  async sdel(b){ if(!arm(b)) return; try { await db.collection('sounds').doc(b.dataset.v).delete(); toast('Back to the built-in sound'); } catch(e){ toast('Could not change it, try again'); } },
@@ -987,7 +1006,12 @@ function tvHTML(){
  <button data-act="resetmatch">Reset scores and start over</button>
  </section>`;
 }
-const soundsHTML = () => ` <h2>Sounds</h2>
+const musicHTML = () => !SA ? '' : `<h2>Background music</h2>
+ <p class="hint">Loops on the TV: 70% volume on the title and winner screens, 10% during play. It's kept on this phone and sent to the TV when they connect.</p>
+ <div class="libi"><span>Music<br><i>${esc(musName || 'None yet')}</i></span><button class="sm" data-act="mup">${musName ? 'Replace' : 'Upload'}</button>${musName ? '<button class="sm" data-act="mdel">Remove</button>' : ''}</div>
+ <p class="hint" id="musStat">${esc(musStat)}</p>
+ <label class="sw"><input type="checkbox" data-act="mtog" ${H.music !== false ? 'checked' : ''}> Play the music on the TV</label>`;
+const soundsHTML = () => musicHTML() + ` <h2>Sounds</h2>
  <p class="hint">The built-in sounds play unless you add your own clip. Use short MP3s, a few seconds long and under 180 KB. Your clips play on the TV.</p>
  ${db ? SLOTS.map(([k,l]) => `<div class="libi"><span>${l}<br><i>${custom[k] ? esc(custom[k]._name) : bundled[k] ? 'Game sound' : k === 'yousaid' ? 'None yet' : k === 'dup' && clip('buzz') ? 'Uses the strike sound' : 'Built-in'}</i></span><button class="sm" data-act="stest" data-v="${k}">Play</button><button class="sm" data-act="sup" data-v="${k}">${custom[k] ? 'Replace' : 'Upload'}</button>${custom[k] ? `<button class="sm" data-act="sdel" data-v="${k}">Use built-in</button>` : ''}</div>`).join('') : '<p class="hint">Uploading your own clips needs the live connection.</p>'}
 `;
@@ -1079,6 +1103,23 @@ function initHost(){
   else if(f === 'fq') G.fm[i].q = v; else if(f === 'ft') G.fm[i].a[j][0] = v; else if(f === 'fp') G.fm[i].a[j][1] = num(v);
   $('#hTitle').textContent = G.title; softPush();
  });
+ $('#musFile').addEventListener('change', e => {
+  const file = e.target.files && e.target.files[0]; if(!file) return;
+  if(file.size > 8 * 1024 * 1024){ toast('Too big: keep the music under 8 MB'); return; }
+  const ext = (file.name.split('.').pop() || '').toLowerCase();
+  const type = /^audio\//.test(file.type) ? file.type : ({mp3:'audio/mpeg', m4a:'audio/mp4', aac:'audio/aac', ogg:'audio/ogg'})[ext];
+  if(!type){ toast("That isn't an audio file"); return; }
+  musStat = 'Loading…'; renderHost();
+  const r = new FileReader();
+  r.onload = () => {
+   const data = String(r.result).replace(/^data:[^,]*,/, '');
+   musRec = {id: Date.now().toString(36), name: file.name, type, data}; musName = file.name;
+   idb('readwrite', st => st.put(musRec, 'music')).catch(() => toast('Could not save the music on this phone'));
+   musSend(musRec); musStat = 'Sent to the TV. It starts playing once it has fully arrived.'; renderHost(); toast('Music added');
+  };
+  r.readAsDataURL(file);
+ });
+ if(SA) setTimeout(musLoad, 1500);
  $('#sndFile').addEventListener('change', e => {
   const file = e.target.files && e.target.files[0], k = sndTarget; if(!file || !k || !db) return;
   const ext = (file.name.split('.').pop() || '').toLowerCase();
@@ -1124,6 +1165,42 @@ function initHost(){
 
 /* ================= TV ================= */
 let cur = null, first = true, lastFx = null, lastX = null, audioOn = false, tvEnd = 0, tvRun = false, tvRemain = 0, lastTick = -1;
+/* background music on the TV */
+let mus = null, musBuf = {}, musMeta = null, musVolT = 0;
+window.__feudMusic = (sub, m) => {
+ if(sub === 'meta'){
+  if(m === ''){ musMeta = null; musBuf = {}; if(mus){ mus.pause(); mus = null; } return; }
+  let o = null; try { o = JSON.parse(m); } catch(e){ return; }
+  if(!o || typeof o.id !== 'string' || !(o.n > 0) || o.n > 400 || !/^audio\/[\w.+-]+$/.test(String(o.type))) return;
+  if(musMeta && musMeta.id === o.id && mus) return;
+  musMeta = o; musTry(); return;
+ }
+ const k = /^c(\d+)$/.exec(sub); if(!k) return;
+ const bar = m.indexOf('|'); if(bar < 1) return;
+ const id = m.slice(0, bar); (musBuf[id] = musBuf[id] || {})[+k[1]] = m.slice(bar + 1); musTry();
+};
+window.__feudMusicState = () => mus ? {vol: Math.round(mus.volume * 100) / 100, paused: mus.paused} : null;
+function musTry(){
+ if(!musMeta) return; const b = musBuf[musMeta.id]; if(!b) return;
+ for(let i = 0; i < musMeta.n; i++) if(typeof b[i] !== 'string') return;
+ let data = ''; for(let i = 0; i < musMeta.n; i++) data += b[i];
+ if(!/^[A-Za-z0-9+/=]+$/.test(data)) return;
+ if(mus) mus.pause();
+ mus = new Audio('data:' + musMeta.type + ';base64,' + data); mus.loop = true; mus.volume = 0;
+ musBuf = {}; musFollow();
+}
+function musFollow(){
+ if(!mus) return;
+ const on = audioOn && cur && cur.music !== false;
+ const target = !on ? 0 : (cur.mode === 'title' || cur.mode === 'end') ? .7 : .1;
+ if(on && mus.paused) mus.play().catch(() => {});
+ clearInterval(musVolT);
+ musVolT = setInterval(() => {
+  const v = mus.volume, d = target - v;
+  if(Math.abs(d) < .02){ mus.volume = target; clearInterval(musVolT); if(target === 0) mus.pause(); return; }
+  mus.volume = Math.max(0, Math.min(1, v + Math.sign(d) * .04));
+ }, 40);
+}
 function apply(p){
  if(!p || typeof p !== 'object' || !p.mode) return;
  if(cur && num(p.ts) <= num(cur.ts)) return;
@@ -1137,6 +1214,7 @@ function apply(p){
  const f = p.fm || {}; tvRun = !!f.run; tvRemain = num(f.remain); if(tvRun) tvEnd = Date.now() + tvRemain;
  renderTV(prev, p);
  if(SA) paintPair();
+ musFollow();
 }
 function flashX(n, el = $('#bigx')){ el.innerHTML = XSVG.repeat(Math.max(1, Math.min(3, n))); el.classList.remove('show'); void el.offsetWidth; el.classList.add('show'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 1600); }
 const teamBox = (p,i) => { const t = (p.teams || [])[i] || {}; return `<div class="team t${i} ${p.ctrl === i ? 'ctrl' : ''}"><span class="tn">${esc(t.n)}</span><span class="ts">${num(t.s)}</span></div>`; };
@@ -1200,7 +1278,7 @@ const tvLeft = () => Math.max(0, tvRun ? tvEnd - Date.now() : tvRemain);
 function initTV(){
  tvOn = true;
  $('#go').addEventListener('click', () => {
-  ac(); audioOn = true; play('ding'); $('#gate').hidden = true;
+  ac(); audioOn = true; play('ding'); $('#gate').hidden = true; musFollow();
   try { const d = document.documentElement; if(d.requestFullscreen) d.requestFullscreen().catch(() => {}); } catch(e){}
   if(navigator.wakeLock) navigator.wakeLock.request('screen').catch(() => {});
  });
