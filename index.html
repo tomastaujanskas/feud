@@ -1182,10 +1182,12 @@ window.__feudMusic = (sub, m) => {
 window.__feudMusicState = () => mus ? {vol: Math.round(mus.volume * 100) / 100, paused: mus.paused} : null;
 /* a music file shipped with the site (sounds/music.mp3), used until the host sends one */
 let musSite = false;
-function musSiteLoad(){
- if(!SA || mus) return;
- const a = new Audio('sounds/music.mp3'); a.loop = true; a.volume = 0; a.preload = 'auto';
+function musSiteLoad(names){
+ names = names || ['sounds/music.mp3', 'sounds/Music.mp3'];
+ if(!SA || mus || !names.length) return;
+ const a = new Audio(names[0]); a.loop = true; a.volume = 0; a.preload = 'auto';
  a.addEventListener('canplay', () => { if(!mus){ mus = a; musSite = true; musFollow(); } }, {once: true});
+ a.addEventListener('error', () => musSiteLoad(names.slice(1)), {once: true});
 }
 function musTry(){
  if(!musMeta) return; const b = musBuf[musMeta.id]; if(!b) return;
