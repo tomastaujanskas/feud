@@ -582,12 +582,12 @@ const SFX = {
  tick(){ fmBell(1900, 0, .07, .16, 1.41, 2); }
 };
 /* your own clips: stored as small data: URLs in db "sounds/<slot>" */
-const SLOTS = [['ding','Correct answer','ding'],['buzz','Strike / wrong answer','buzz'],['award','Points banked','award'],['round','New round','whoosh'],['fanfare','Winner / fast money win','fanfare']];
-const SLOT_OF = {ding:'ding', reveal:'ding', buzz:'buzz', dup:'buzz', award:'award', whoosh:'round', fanfare:'fanfare'};
+const SLOTS = [['ding','Correct answer','ding'],['buzz','Strike / wrong answer','buzz'],['award','Points banked','award'],['round','New round','whoosh'],['fanfare','Winner / fast money win','fanfare'],['dup','Duplicate answer (fast money)','dup'],['yousaid','"You said…" before each fast money answer','yousaid']];
+const SLOT_OF = {ding:'ding', reveal:'ding', buzz:'buzz', dup:'dup', award:'award', whoosh:'round', fanfare:'fanfare', yousaid:'yousaid'};
 const custom = {};
 const synth = k => { try { SFX[k] && SFX[k](); } catch(e){} };
 function playClip(a, k){ try { a.currentTime = 0; const pr = a.play(); if(pr) pr.catch(() => synth(k)); } catch(e){ synth(k); } }
-const play = k => { const a = custom[SLOT_OF[k]]; if(a) playClip(a, k); else synth(k); };
+const play = k => { const a = custom[SLOT_OF[k]] || (k === 'dup' ? custom.buzz : null); if(a) playClip(a, k); else synth(k); };
 function watchSounds(after){
  if(!db) return;
  try { db.collection('sounds').onSnapshot(s => {
@@ -647,7 +647,7 @@ const fmTotal = () => H.fm.rows.reduce((s,row) => s + row.reduce((t,c) => t + (c
 const timeLeft = () => Math.max(0, H.fm.run ? H.fm.remain - (Date.now() - H.fm.at) : H.fm.remain);
 const saveG = () => ls.set('ff_game', G);
 const snap = () => { hist.push(JSON.stringify(H)); if(hist.length > 60) hist.shift(); };
-const fx = (k, then) => { H.fx = {k, then: then || null, id: Date.now() + '-' + Math.random().toString(36).slice(2,6)}; if(phoneSnd){ play(k); if(then) setTimeout(() => play(then), 900); } };
+const fx = (k, then, d) => { d = d || 900; H.fx = {k, then: then || null, d, id: Date.now() + '-' + Math.random().toString(36).slice(2,6)}; if(phoneSnd){ play(k); if(then) setTimeout(() => play(then), d); } };
 function toast(t){ const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 1800); }
 
 function pub(){
@@ -749,7 +749,8 @@ const ACT = {
  fmzero(b){ const c = H.fm.rows[H.fm.p][+b.dataset.i]; c.p = 0; if(c.shown) push(); else renderHost(); },
  fmrev(b){ snap(); const c = H.fm.rows[H.fm.p][+b.dataset.i]; c.shown = !c.shown;
   const won = fmTotal() >= 200; if(won && !H.fm.won) H.ack.fmwin = false; H.fm.won = won;
-  if(c.shown){ if(H.mode !== 'fm') H.mode = 'fm'; fx(won && num(c.p) > 0 ? 'fanfare' : num(c.p) > 0 ? 'ding' : 'buzz'); } push(); },
+  if(c.shown){ if(H.mode !== 'fm') H.mode = 'fm'; const res = won && num(c.p) > 0 ? 'fanfare' : num(c.p) > 0 ? 'ding' : 'buzz'; const ys = custom.yousaid;
+   if(ys) fx('yousaid', res, Math.round((Number.isFinite(ys.duration) && ys.duration > 0 ? ys.duration : 1.7) * 1000) + 150); else fx(res); } push(); },
  fmdup(){ fx('dup'); push(); },
  fmhide(b){ snap(); H.fm.hideP1 = b.checked; push(); },
  tset(b){ H.fm.dur = +b.dataset.i; H.fm.run = false; H.fm.remain = H.fm.dur * 1000; push(); },
@@ -980,7 +981,7 @@ function tvHTML(){
 }
 const soundsHTML = () => ` <h2>Sounds</h2>
  <p class="hint">The built-in sounds play unless you add your own clip. Use short MP3s, a few seconds long and under 180 KB. Your clips play on the TV.</p>
- ${db ? SLOTS.map(([k,l]) => `<div class="libi"><span>${l}<br><i>${custom[k] ? esc(custom[k]._name) : 'Built-in'}</i></span><button class="sm" data-act="stest" data-v="${k}">Play</button><button class="sm" data-act="sup" data-v="${k}">${custom[k] ? 'Replace' : 'Upload'}</button>${custom[k] ? `<button class="sm" data-act="sdel" data-v="${k}">Use built-in</button>` : ''}</div>`).join('') : '<p class="hint">Uploading your own clips needs the live connection.</p>'}
+ ${db ? SLOTS.map(([k,l]) => `<div class="libi"><span>${l}<br><i>${custom[k] ? esc(custom[k]._name) : k === 'yousaid' ? 'None yet' : k === 'dup' && custom.buzz ? 'Uses your strike sound' : 'Built-in'}</i></span><button class="sm" data-act="stest" data-v="${k}">Play</button><button class="sm" data-act="sup" data-v="${k}">${custom[k] ? 'Replace' : 'Upload'}</button>${custom[k] ? `<button class="sm" data-act="sdel" data-v="${k}">Use built-in</button>` : ''}</div>`).join('') : '<p class="hint">Uploading your own clips needs the live connection.</p>'}
 `;
 const tvStatusText = () => !roomOk ? 'Live link not connected yet. Check you are signed in.' : tvCount ? `TV connected (${tvCount} screen${tvCount > 1 ? 's' : ''}).` : 'No TV open yet.';
 let editBuilt = false;
@@ -1122,7 +1123,7 @@ function apply(p){
  const fxId = p.fx && p.fx.id, xId = p.x && p.x.id;
  if(first){ first = false; lastFx = fxId; lastX = xId; }
  else {
-  if(fxId && fxId !== lastFx){ lastFx = fxId; if(audioOn){ play(String(p.fx.k)); if(p.fx.then) setTimeout(() => play(String(p.fx.then)), 900); } }
+  if(fxId && fxId !== lastFx){ lastFx = fxId; if(audioOn){ play(String(p.fx.k)); if(p.fx.then) setTimeout(() => play(String(p.fx.then)), Math.min(5000, num(p.fx.d) || 900)); } }
   if(xId && xId !== lastX){ lastX = xId; flashX(num(p.x.n)); }
  }
  const f = p.fm || {}; tvRun = !!f.run; tvRemain = num(f.remain); if(tvRun) tvEnd = Date.now() + tvRemain;
