@@ -682,7 +682,7 @@ function pub(){
   teams: [0,1].map(i => ({n: G.teams[i], s: H.scores[i]})),
   round: {i: H.ri + 1, of: G.rounds.length, m: r.m || 1, q: H.showQ && H.qOn ? r.q : '', n: r.a.length,
    slots: r.a.map((a,i) => H.rev[i] ? {t: a[0], p: num(a[1])} : null), strikes: H.strikes, bank: curBank(), aw: H.awarded ? H.bankTo : -1},
-  fm: {rows: F.rows.map((row,pi) => row.map(c => (c.shown || String(c.t).trim()) && !(pi === 0 && F.hideP1) ? {t: c.t, p: c.shown ? num(c.p) : null} : null)),
+  fm: {rows: F.rows.map((row,pi) => row.map(c => (c.shown || c.ans) && !(pi === 0 && F.hideP1) ? {t: c.t, p: c.shown ? num(c.p) : null} : null)),
    cover: F.hideP1, total: fmTotal(), run: F.run, remain: timeLeft(), target: 200}};
 }
 let writing = false, pending = null;
@@ -770,12 +770,17 @@ const ACT = {
  adj(b){ snap(); const t = +b.dataset.i; H.scores[t] += +b.dataset.j; push(); },
  showq(b){ snap(); H.showQ = b.checked; push(); },
  fmp(b){ H.fm.p = +b.dataset.i; if(H.fm.p === 1 && !H.fm.hideP1){ H.fm.hideP1 = true; } H.fm.run = false; H.fm.remain = (H.fm.p ? 25 : 20) * 1000; H.fm.dur = H.fm.p ? 25 : 20; push(); },
- fmpick(b){ const i = +b.dataset.i, a = G.fm[i].a[+b.dataset.j]; const c = H.fm.rows[H.fm.p][i]; c.t = a[0]; c.p = num(a[1]); if(H.mode !== 'fm') H.mode = 'fm'; push(); },
+ fmpick(b){ const i = +b.dataset.i, a = G.fm[i].a[+b.dataset.j]; const c = H.fm.rows[H.fm.p][i]; c.t = a[0]; c.p = num(a[1]); if(c.ans || c.shown) push(); else { ls.set('ff_live', H); renderHost(); } },
  fmzero(b){ const c = H.fm.rows[H.fm.p][+b.dataset.i]; c.p = 0; push(); },
- fmrev(b){ snap(); const c = H.fm.rows[H.fm.p][+b.dataset.i]; c.shown = !c.shown;
+ fmrev(b){ const c = H.fm.rows[H.fm.p][+b.dataset.i];
+  if(!c.ans && !c.shown && !String(c.t).trim()){ toast('Type or pick their answer first'); return; }
+  snap(); if(H.mode !== 'fm') H.mode = 'fm';
+  if(!c.ans && !c.shown){ c.ans = true; if(clip('yousaid')) fx('yousaid'); }
+  else if(!c.shown){ c.shown = true; c.ans = true; }
+  else { c.shown = false; c.ans = false; }
   const won = fmTotal() >= 200; if(won && !H.fm.won) H.ack.fmwin = false; H.fm.won = won;
-  if(c.shown){ if(H.mode !== 'fm') H.mode = 'fm'; const res = won && num(c.p) > 0 ? 'fanfare' : num(c.p) > 0 ? 'ding' : 'buzz'; const ys = clip('yousaid');
-   if(ys) fx('yousaid', res, Math.round((Number.isFinite(ys.duration) && ys.duration > 0 ? ys.duration : 1.7) * 1000) + 150); else fx(res); } push(); },
+  if(c.shown) fx(won && num(c.p) > 0 ? 'fanfare' : num(c.p) > 0 ? 'ding' : 'buzz');
+  push(); },
  fmdup(){ fx('dup'); push(); },
  fmhide(b){ snap(); H.fm.hideP1 = b.checked; push(); },
  tset(b){ H.fm.dur = +b.dataset.i; H.fm.run = false; H.fm.remain = H.fm.dur * 1000; push(); },
@@ -934,7 +939,7 @@ function fmHTML(){
    <div class="fmqh"><span class="n">${i+1}</span><span>${esc(q.q) || '<i>Empty question. Add it in Edit.</i>'}</span></div>
    ${p === 1 && o.t ? `<p class="hint">Player 1 said: ${esc(o.t)} (${num(o.p)})</p>` : ''}
    <div class="chips">${q.a.map((a,j) => `<button class="chip" data-act="fmpick" data-i="${i}" data-j="${j}">${esc(a[0])}<b>${num(a[1])}</b></button>`).join('')}<button class="chip" data-act="fmzero" data-i="${i}">No match<b>0</b></button></div>
-   <div class="fmrow"><input data-f="fmt" data-i="${i}" value="${esc(c.t)}" placeholder="What they said" aria-label="Answer for question ${i+1}"><input type="number" inputmode="numeric" data-f="fmpts" data-i="${i}" value="${num(c.p)}" aria-label="Points for question ${i+1}"><button class="${c.shown ? '' : 'gold'}" data-act="fmrev" data-i="${i}">${c.shown ? 'Hide points' : 'Reveal points'}</button>${p === 1 ? `<button data-act="fmdup" data-i="${i}" aria-label="Duplicate answer buzzer">Dup</button>` : ''}</div>
+   <div class="fmrow"><input data-f="fmt" data-i="${i}" value="${esc(c.t)}" placeholder="What they said" aria-label="Answer for question ${i+1}"><input type="number" inputmode="numeric" data-f="fmpts" data-i="${i}" value="${num(c.p)}" aria-label="Points for question ${i+1}"><button class="${c.shown ? '' : 'gold'}" data-act="fmrev" data-i="${i}">${c.shown ? 'Hide' : c.ans ? 'Reveal points' : 'Reveal answer'}</button>${p === 1 ? `<button data-act="fmdup" data-i="${i}" aria-label="Duplicate answer buzzer">Dup</button>` : ''}</div>
   </div>`; }).join('')}</div>
  <button class="ghost" data-act="fmclear">Clear fast money</button>`;
 }
@@ -1099,7 +1104,7 @@ function initHost(){
  document.addEventListener('input', e => {
   const el = e.target, f = el.dataset && el.dataset.f; if(!f || $('#host').hidden) return;
   const i = +el.dataset.i, j = +el.dataset.j, v = el.value;
-  if(f === 'fmt' || f === 'fmpts'){ const c = H.fm.rows[H.fm.p][i]; if(f === 'fmt') c.t = v; else c.p = num(v); ls.set('ff_live', H); if(f === 'fmt' || c.shown) softPush(200); return; }
+  if(f === 'fmt' || f === 'fmpts'){ const c = H.fm.rows[H.fm.p][i]; if(f === 'fmt') c.t = v; else c.p = num(v); ls.set('ff_live', H); if(c.ans || c.shown) softPush(200); return; }
   if(f === 'title') G.title = v; else if(f === 'team') G.teams[i] = v;
   else if(f === 'rq') G.rounds[i].q = v; else if(f === 'rm') G.rounds[i].m = +v || 1;
   else if(f === 'at') G.rounds[i].a[j][0] = v; else if(f === 'ap') G.rounds[i].a[j][1] = num(v);
@@ -1290,7 +1295,7 @@ const tvLeft = () => Math.max(0, tvRun ? tvEnd - Date.now() : tvRemain);
 function initTV(){
  tvOn = true;
  $('#go').addEventListener('click', () => {
-  ac(); audioOn = true; play('ding'); $('#gate').hidden = true; musFollow();
+  ac(); audioOn = true; $('#gate').hidden = true; musFollow();
   try { const d = document.documentElement; if(d.requestFullscreen) d.requestFullscreen().catch(() => {}); } catch(e){}
   if(navigator.wakeLock) navigator.wakeLock.request('screen').catch(() => {});
  });
