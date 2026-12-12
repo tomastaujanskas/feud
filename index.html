@@ -639,7 +639,7 @@ function norm(g){
  return out;
 }
 const blankRows = () => Array.from({length:5}, () => ({t:'', p:0, shown:false}));
-const fresh = () => ({started:false, ack:{}, notice:null, mode:'title', ri:0, rev:[], who:[], phase:'faceoff', fo:[null,null], foWin:-1, strikes:0, ctrl:-1, awarded:false, banked:0, bankTo:-1, scores:[0,0], showQ:true, x:null, fx:null, winner:-1,
+const fresh = () => ({started:false, ack:{}, notice:null, qOn:false, mode:'title', ri:0, rev:[], who:[], phase:'faceoff', fo:[null,null], foWin:-1, strikes:0, ctrl:-1, awarded:false, banked:0, bankTo:-1, scores:[0,0], showQ:true, x:null, fx:null, winner:-1,
  fm:{rows:[blankRows(), blankRows()], p:0, hideP1:false, dur:20, run:false, remain:20000, at:0}});
 const R = () => G.rounds[H.ri] || {q:'', m:1, a:[]};
 function curBank(){ if(H.awarded) return H.banked; const r = R(); let s = 0; r.a.forEach((a,i) => { if(H.rev[i] === 1) s += num(a[1]); }); return s * (r.m || 1); }
@@ -655,7 +655,7 @@ function pub(){
  const lit = H.phase === 'steal' ? 1 - H.ctrl : H.phase === 'choose' ? H.foWin : H.phase === 'faceoff' ? -1 : H.ctrl;
  return {ts: Date.now(), mode: H.mode, title: G.title, ctrl: lit, phase: H.phase, winner: H.winner, x: H.x, fx: H.fx,
   teams: [0,1].map(i => ({n: G.teams[i], s: H.scores[i]})),
-  round: {i: H.ri + 1, of: G.rounds.length, m: r.m || 1, q: H.showQ ? r.q : '', n: r.a.length,
+  round: {i: H.ri + 1, of: G.rounds.length, m: r.m || 1, q: H.showQ && H.qOn ? r.q : '', n: r.a.length,
    slots: r.a.map((a,i) => H.rev[i] ? {t: a[0], p: num(a[1])} : null), strikes: H.strikes, bank: curBank(), aw: H.awarded ? H.bankTo : -1},
   fm: {rows: F.rows.map((row,pi) => row.map(c => c.shown && !(pi === 0 && F.hideP1) ? {t: c.t, p: num(c.p)} : null)),
    cover: F.hideP1, total: fmTotal(), run: F.run, remain: timeLeft(), target: 200}};
@@ -694,7 +694,7 @@ function setMode(m){
 }
 function goRound(i){
  if(i < 0 || i >= G.rounds.length) return;
- snap(); Object.assign(H, {ack:{}, notice:null, ri:i, rev:[], who:[], phase:'faceoff', fo:[null,null], foWin:-1, strikes:0, ctrl:-1, awarded:false, banked:0, bankTo:-1, mode:'round', x:null}); fx('whoosh'); push();
+ snap(); Object.assign(H, {ack:{}, notice:null, qOn:false, ri:i, rev:[], who:[], phase:'faceoff', fo:[null,null], foWin:-1, strikes:0, ctrl:-1, awarded:false, banked:0, bankTo:-1, mode:'round', x:null}); fx('whoosh'); push();
 }
 function arm(b){ if(b.dataset.armed === '1') return true; const t = b.textContent; b.dataset.armed = '1'; b.textContent = 'Tap again to confirm'; setTimeout(() => { if(b.isConnected){ b.dataset.armed = ''; b.textContent = t; } }, 3000); return false; }
 
@@ -711,7 +711,7 @@ function settleFaceoff(t){
  if(win >= 0){ H.foWin = win; H.phase = 'choose'; }
 }
 function answerBy(i, t){
- snap(); if(H.mode !== 'round') H.mode = 'round';
+ snap(); if(H.mode !== 'round') H.mode = 'round'; H.qOn = true;
  const r = R(), allShown = () => r.a.every((a,k) => H.rev[k]);
  if(H.phase === 'done' || t < 0){ H.rev[i] = 2; H.who[i] = -1; fx('reveal'); return push(); }
  H.rev[i] = 1; H.who[i] = t;
@@ -733,7 +733,7 @@ const ACT = {
   pickI = i; renderHost(); },
  pickx(){ pickI = null; renderHost(); },
  pickt(b){ const i = pickI; pickI = null; if(i == null || H.rev[i]) return renderHost(); answerBy(i, +b.dataset.i); },
- fowrong(b){ const t = +b.dataset.i; if(H.phase !== 'faceoff' || H.fo[t] != null) return; snap(); H.fo[t] = -1; H.x = {n: 1, id: Date.now()}; fx('buzz'); settleFaceoff(t); push(); },
+ fowrong(b){ const t = +b.dataset.i; if(H.phase !== 'faceoff' || H.fo[t] != null) return; snap(); H.fo[t] = -1; H.qOn = true; H.x = {n: 1, id: Date.now()}; fx('buzz'); settleFaceoff(t); push(); },
  choose(b){ if(H.phase !== 'choose') return; snap(); H.ctrl = b.dataset.v === 'play' ? H.foWin : 1 - H.foWin; H.phase = 'play'; push(); },
  strike(){ if(H.phase !== 'play') return; snap(); H.strikes = Math.min(3, H.strikes + 1); H.x = {n: H.strikes, id: Date.now()};
   if(H.strikes >= 3){ H.phase = 'steal'; toast(G.teams[1 - H.ctrl] + ' can steal'); } fx('buzz'); push(); },
@@ -765,6 +765,7 @@ const ACT = {
   snap(); n.forEach((v, i) => { if(v) G.teams[i] = v; }); saveG();
   H.started = true; H.mode = 'title'; fx('fanfare'); push(); toast(G.teams[0] + ' vs ' + G.teams[1]);
  },
+ qnow(){ snap(); H.qOn = true; push(); },
  stealpick(b){ const i = +b.dataset.i; if(H.phase !== 'steal' || H.rev[i]) return; answerBy(i, 1 - H.ctrl); },
  ack(b){ H.ack[b.dataset.v] = true; ls.set('ff_live', H); renderHost(); },
  noticeok(){ H.notice = null; ls.set('ff_live', H); renderHost(); },
@@ -832,6 +833,7 @@ function phaseHTML(){
  if(P === 'faceoff'){
   const st = t => H.fo[t] == null ? 'not answered yet' : H.fo[t] < 0 ? 'wrong' : esc(r.a[H.fo[t]][0]) + ' (#' + (H.fo[t] + 1) + ')';
   body = `<h3>Face-off</h3><p class="hint">One player from each team. Tap the answer they give, then pick their team. A wrong answer gets that team's ✕ below. The higher answer wins.</p>
+   ${H.showQ && !H.qOn ? '<p class="hint">The question appears on the TV after the first answer or miss.</p><button class="ghost sm" data-act="qnow">Show the question on the TV now</button>' : ''}
    <div class="fo">${[0,1].map(t => `<div><span>${nm(t)}</span><i>${st(t)}</i><button class="xbtn sm2" data-act="fowrong" data-i="${t}" ${H.fo[t] != null ? 'disabled' : ''}>✕ Wrong</button></div>`).join('')}</div>`;
  } else if(P === 'choose'){
   body = `<h3>${nm(H.foWin)} won the face-off</h3><p class="hint">Do they want to play this question, or pass it to the other team?</p>
@@ -1049,6 +1051,7 @@ function initHost(){
  if(!['faceoff','choose','play','steal','done'].includes(H.phase)) H.phase = H.awarded ? 'done' : 'faceoff';
  if(!Array.isArray(H.who)) H.who = []; if(!Array.isArray(H.fo)) H.fo = [null, null];
  if(!H.ack || typeof H.ack !== 'object') H.ack = {};
+ if(typeof H.qOn !== 'boolean') H.qOn = H.phase !== 'faceoff' || H.rev.some(Boolean) || H.fo.some(x => x != null);
  if(typeof H.started !== 'boolean') H.started = !!(H.scores[0] || H.scores[1] || H.ri > 0 || H.rev.some(Boolean));
  tab = ['play','fm','edit','tv'].includes(ls.get('ff_tab')) ? ls.get('ff_tab') : 'play';
  phoneSnd = !!ls.get('ff_snd');
