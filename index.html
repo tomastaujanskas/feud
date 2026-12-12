@@ -1169,7 +1169,7 @@ let cur = null, first = true, lastFx = null, lastX = null, audioOn = false, tvEn
 let mus = null, musBuf = {}, musMeta = null, musVolT = 0;
 window.__feudMusic = (sub, m) => {
  if(sub === 'meta'){
-  if(m === ''){ musMeta = null; musBuf = {}; if(mus){ mus.pause(); mus = null; } return; }
+  if(m === ''){ musMeta = null; musBuf = {}; if(mus && !musSite){ mus.pause(); mus = null; musSiteLoad(); } return; }
   let o = null; try { o = JSON.parse(m); } catch(e){ return; }
   if(!o || typeof o.id !== 'string' || !(o.n > 0) || o.n > 400 || !/^audio\/[\w.+-]+$/.test(String(o.type))) return;
   if(musMeta && musMeta.id === o.id && mus) return;
@@ -1180,12 +1180,19 @@ window.__feudMusic = (sub, m) => {
  const id = m.slice(0, bar); (musBuf[id] = musBuf[id] || {})[+k[1]] = m.slice(bar + 1); musTry();
 };
 window.__feudMusicState = () => mus ? {vol: Math.round(mus.volume * 100) / 100, paused: mus.paused} : null;
+/* a music file shipped with the site (sounds/music.mp3), used until the host sends one */
+let musSite = false;
+function musSiteLoad(){
+ if(!SA || mus) return;
+ const a = new Audio('sounds/music.mp3'); a.loop = true; a.volume = 0; a.preload = 'auto';
+ a.addEventListener('canplay', () => { if(!mus){ mus = a; musSite = true; musFollow(); } }, {once: true});
+}
 function musTry(){
  if(!musMeta) return; const b = musBuf[musMeta.id]; if(!b) return;
  for(let i = 0; i < musMeta.n; i++) if(typeof b[i] !== 'string') return;
  let data = ''; for(let i = 0; i < musMeta.n; i++) data += b[i];
  if(!/^[A-Za-z0-9+/=]+$/.test(data)) return;
- if(mus) mus.pause();
+ if(mus) mus.pause(); musSite = false;
  mus = new Audio('data:' + musMeta.type + ';base64,' + data); mus.loop = true; mus.volume = 0;
  musBuf = {}; musFollow();
 }
@@ -1283,6 +1290,7 @@ function initTV(){
   if(navigator.wakeLock) navigator.wakeLock.request('screen').catch(() => {});
  });
  $('#go').focus();
+ musSiteLoad();
  if(SA){ $('.gbox p').textContent = 'This is the board screen. Pair your phone, then press start to switch on sound and full screen.'; $('.gbox p').insertAdjacentHTML('afterend', pairBlock()); $('#stage').innerHTML = ''; $('#go').addEventListener('click', () => { if(!cur){ $('#stage').innerHTML = '<div class="wait">' + pairBlock() + '</div>'; paintPair(); } }); addEventListener('feudlink', paintPair); paintPair(); }
  setInterval(() => {
   if(!cur || cur.mode !== 'fm') return; const el = $('#stage .tclock'); if(!el) return;
