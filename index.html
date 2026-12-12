@@ -722,6 +722,8 @@ const ACT = {
   if(H.rev[i]){ toast('Already on the board. Use Undo to hide it.'); return; }
   if(H.phase === 'choose'){ toast('First choose play or pass'); return; }
   if(popFor()){ renderPop(); return; }
+  const opts = pickOpts();
+  if(opts.length === 1){ answerBy(i, opts[0][0]); return; }
   pickI = i; renderHost(); },
  pickx(){ pickI = null; renderHost(); },
  pickt(b){ const i = pickI; pickI = null; if(i == null || H.rev[i]) return renderHost(); answerBy(i, +b.dataset.i); },
@@ -841,14 +843,16 @@ function phaseHTML(){
  }
  return `<div class="phase">${steps}${body}</div>`;
 }
+function pickOpts(){
+ const P = H.phase;
+ if(P === 'faceoff') return [0,1].filter(t => H.fo[t] == null).map(t => [t, G.teams[t]]);
+ if(P === 'play') return [[H.ctrl, G.teams[H.ctrl]]];
+ if(P === 'steal') return [[1 - H.ctrl, G.teams[1 - H.ctrl] + ' steal it']];
+ return [[-1, 'Reveal it (no points)']];
+}
 function sheetHTML(){
  if(pickI == null) return '';
- const a = R().a[pickI] || ['',0], P = H.phase;
- let opts = [];
- if(P === 'faceoff') opts = [0,1].filter(t => H.fo[t] == null).map(t => [t, G.teams[t]]);
- else if(P === 'play') opts = [[H.ctrl, G.teams[H.ctrl]]];
- else if(P === 'steal') opts = [[1 - H.ctrl, G.teams[1 - H.ctrl] + ' steal it']];
- else opts = [[-1, 'Reveal it (no points)']];
+ const a = R().a[pickI] || ['',0], P = H.phase, opts = pickOpts();
  return `<div class="sheet" role="dialog" aria-label="Who gave this answer" data-act="pickx"><div class="sbox" data-act="noop">
   <p class="lbl">${P === 'done' ? 'Show this answer' : 'Who gave this answer?'}</p>
   <p class="qt">${esc(a[0])} <b>${num(a[1])}</b></p>
