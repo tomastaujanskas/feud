@@ -6,6 +6,7 @@
 <title>Feud Night</title>
 <meta name="theme-color" content="#08113a">
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script>window.__FEUD_SOUNDS = {ding: "sounds/ding.mp3", buzz: "sounds/wrong.mp3", award: "sounds/clap.mp3", dup: "sounds/duplicate.mp3", yousaid: "sounds/you-said.mp3"};</script>
 <script>
 /* Feud Night stand-alone link: phone <-> TV through public MQTT relays over WebSocket, no sign-in.
    Mimics the small part of claude.use("db") / claude.use("room") the app needs. */
@@ -585,9 +586,13 @@ const SFX = {
 const SLOTS = [['ding','Correct answer','ding'],['buzz','Strike / wrong answer','buzz'],['award','Points banked','award'],['round','New round','whoosh'],['fanfare','Winner / fast money win','fanfare'],['dup','Duplicate answer (fast money)','dup'],['yousaid','"You said…" before each fast money answer','yousaid']];
 const SLOT_OF = {ding:'ding', reveal:'ding', buzz:'buzz', dup:'dup', award:'award', whoosh:'round', fanfare:'fanfare', yousaid:'yousaid'};
 const custom = {};
+/* sounds shipped with the site (set by the stand-alone build); an uploaded clip still wins */
+const bundled = {};
+Object.entries(window.__FEUD_SOUNDS || {}).forEach(([k, src]) => { try { const a = new Audio(src); a.preload = 'auto'; a._name = 'Game sound'; bundled[k] = a; } catch(e){} });
+const clip = s => custom[s] || bundled[s] || null;
 const synth = k => { try { SFX[k] && SFX[k](); } catch(e){} };
 function playClip(a, k){ try { a.currentTime = 0; const pr = a.play(); if(pr) pr.catch(() => synth(k)); } catch(e){ synth(k); } }
-const play = k => { const a = custom[SLOT_OF[k]] || (k === 'dup' ? custom.buzz : null); if(a) playClip(a, k); else synth(k); };
+const play = k => { const a = clip(SLOT_OF[k]) || (k === 'dup' ? clip('buzz') : null); if(a) playClip(a, k); else synth(k); };
 function watchSounds(after){
  if(!db) return;
  try { db.collection('sounds').onSnapshot(s => {
@@ -749,7 +754,7 @@ const ACT = {
  fmzero(b){ const c = H.fm.rows[H.fm.p][+b.dataset.i]; c.p = 0; if(c.shown) push(); else renderHost(); },
  fmrev(b){ snap(); const c = H.fm.rows[H.fm.p][+b.dataset.i]; c.shown = !c.shown;
   const won = fmTotal() >= 200; if(won && !H.fm.won) H.ack.fmwin = false; H.fm.won = won;
-  if(c.shown){ if(H.mode !== 'fm') H.mode = 'fm'; const res = won && num(c.p) > 0 ? 'fanfare' : num(c.p) > 0 ? 'ding' : 'buzz'; const ys = custom.yousaid;
+  if(c.shown){ if(H.mode !== 'fm') H.mode = 'fm'; const res = won && num(c.p) > 0 ? 'fanfare' : num(c.p) > 0 ? 'ding' : 'buzz'; const ys = clip('yousaid');
    if(ys) fx('yousaid', res, Math.round((Number.isFinite(ys.duration) && ys.duration > 0 ? ys.duration : 1.7) * 1000) + 150); else fx(res); } push(); },
  fmdup(){ fx('dup'); push(); },
  fmhide(b){ snap(); H.fm.hideP1 = b.checked; push(); },
@@ -757,7 +762,7 @@ const ACT = {
  tgo(){ const F = H.fm; if(F.run){ F.remain = timeLeft(); F.run = false; } else { if(F.remain <= 0) F.remain = F.dur * 1000; F.at = Date.now(); F.run = true; if(H.mode !== 'fm') H.mode = 'fm'; } push(); },
  fmclear(b){ if(!arm(b)) return; snap(); H.fm = fresh().fm; push(); },
  resetmatch(b){ if(!arm(b)) return; snap(); const keep = H.showQ; H = fresh(); H.showQ = keep; push(); toast('Scores reset'); },
- stest(b){ ac(); const z = SLOTS.find(s => s[0] === b.dataset.v); if(!z) return; const a = custom[z[0]]; if(a) playClip(a, z[2]); else synth(z[2]); },
+ stest(b){ ac(); const z = SLOTS.find(s => s[0] === b.dataset.v); if(!z) return; const a = clip(z[0]); if(a) playClip(a, z[2]); else synth(z[2]); },
  sup(b){ sndTarget = b.dataset.v; const f = $('#sndFile'); f.value = ''; f.click(); },
  async sdel(b){ if(!arm(b)) return; try { await db.collection('sounds').doc(b.dataset.v).delete(); toast('Back to the built-in sound'); } catch(e){ toast('Could not change it, try again'); } },
  pair(){ const c = ($('#pcode').value || '').trim().toUpperCase(); if(!/^[A-Z0-9]{4}$/.test(c)){ toast('The TV code has 4 letters'); return; } if(LINK) LINK.pair(c); },
@@ -981,7 +986,7 @@ function tvHTML(){
 }
 const soundsHTML = () => ` <h2>Sounds</h2>
  <p class="hint">The built-in sounds play unless you add your own clip. Use short MP3s, a few seconds long and under 180 KB. Your clips play on the TV.</p>
- ${db ? SLOTS.map(([k,l]) => `<div class="libi"><span>${l}<br><i>${custom[k] ? esc(custom[k]._name) : k === 'yousaid' ? 'None yet' : k === 'dup' && custom.buzz ? 'Uses your strike sound' : 'Built-in'}</i></span><button class="sm" data-act="stest" data-v="${k}">Play</button><button class="sm" data-act="sup" data-v="${k}">${custom[k] ? 'Replace' : 'Upload'}</button>${custom[k] ? `<button class="sm" data-act="sdel" data-v="${k}">Use built-in</button>` : ''}</div>`).join('') : '<p class="hint">Uploading your own clips needs the live connection.</p>'}
+ ${db ? SLOTS.map(([k,l]) => `<div class="libi"><span>${l}<br><i>${custom[k] ? esc(custom[k]._name) : bundled[k] ? 'Game sound' : k === 'yousaid' ? 'None yet' : k === 'dup' && clip('buzz') ? 'Uses the strike sound' : 'Built-in'}</i></span><button class="sm" data-act="stest" data-v="${k}">Play</button><button class="sm" data-act="sup" data-v="${k}">${custom[k] ? 'Replace' : 'Upload'}</button>${custom[k] ? `<button class="sm" data-act="sdel" data-v="${k}">Use built-in</button>` : ''}</div>`).join('') : '<p class="hint">Uploading your own clips needs the live connection.</p>'}
 `;
 const tvStatusText = () => !roomOk ? 'Live link not connected yet. Check you are signed in.' : tvCount ? `TV connected (${tvCount} screen${tvCount > 1 ? 's' : ''}).` : 'No TV open yet.';
 let editBuilt = false;
