@@ -846,8 +846,7 @@ function phaseHTML(){
    <button class="xbtn wide" data-act="stealfail">✕ Steal failed: bank to ${nm(H.ctrl)}</button>`;
  } else {
   const left = r.a.some((a,i) => !H.rev[i]);
-  body = `<h3>${nm(H.bankTo)} won ${H.banked} points</h3><p class="hint">${left ? 'Tap any hidden answers to show them. They score nothing.' : 'Every answer is on the board.'}</p>
-   ${left ? '<button class="ghost wide" data-act="rest">Reveal all remaining</button>' : ''}
+  body = `<h3>${nm(H.bankTo)} won ${H.banked} points</h3><p class="hint">${left ? 'Tap each hidden answer to reveal it, one at a time. They score nothing.' : 'Every answer is on the board.'}</p>
    <button class="primary" data-act="next">${H.ri + 1 >= G.rounds.length ? 'On to fast money →' : 'Next round →'}</button>`;
  }
  return `<div class="phase">${steps}${body}</div>`;
@@ -1014,9 +1013,8 @@ function popFor(){
  if(H.phase === 'done' && !H.ack.done){ const left = R().a.some((a,i) => !H.rev[i]), last = H.ri + 1 >= G.rounds.length;
   return {key: 'done', html: `<p class="lbl">Round ${H.ri + 1} over</p><h3>${nm(H.bankTo)} win ${H.banked} points</h3>
    <p class="hint">Scores: ${nm(0)} ${H.scores[0]} · ${nm(1)} ${H.scores[1]}</p>
-   ${left ? '<button class="gold wide" data-act="donerest">Reveal the remaining answers</button>' : ''}
-   <button class="${left ? '' : 'gold '}wide" data-act="donenext">${last ? 'On to fast money →' : 'Next round →'}</button>
-   <button class="ghost wide" data-act="ack" data-v="done">Close</button>`}; }
+   ${left ? '<p class="hint">Close this, then tap each hidden answer to reveal it one at a time. They score nothing.</p><button class="gold wide" data-act="ack" data-v="done">Reveal the rest one by one</button>' : ''}
+   <button class="${left ? '' : 'gold '}wide" data-act="donenext">${last ? 'On to fast money →' : 'Next round →'}</button>`}; }
  return null;
 }
 let popKey = '';
