@@ -257,7 +257,7 @@ i{color:var(--mute)}
 .tabs button{flex:1;border-radius:10px;background:transparent;border-color:transparent;color:var(--mute);white-space:nowrap}
 .tabs button.sel{background:var(--panel2);color:#fff;border-color:var(--line)}
 #hp{padding:12px 14px 40px;max-width:1100px;margin:0 auto}
-.screens{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:12px}
+.screens{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:12px}
 .screens button{font-size:14px;padding:6px 4px;background:transparent}
 .screens button.sel{background:var(--gold);color:#1a1300;border-color:var(--gold)}
 .play{display:grid;gap:14px}
@@ -466,6 +466,38 @@ i{color:var(--mute)}
 .pair p{font-size:3vmin;color:#c9d3ff;margin:0;max-width:52vmin}
 .pcode{display:block;font:400 13vmin/1.1 Anton,sans-serif;letter-spacing:.12em;color:var(--gold)}
 #tvcode{position:fixed;left:1.4vmin;bottom:1vmin;font-size:2.2vmin;color:#c9d3ff;z-index:5}
+.m-prizes{display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 45%,#244e38,#071b15 80%);color:#fff5df;font-family:Georgia,serif;text-align:center;padding:calc(1*var(--vh)) calc(2*var(--vw))}
+.pwrap{width:100%;display:flex;flex-direction:column;align-items:center}
+.pwrap header p{letter-spacing:.25em;margin:calc(.5*var(--vh)) 0;font-size:calc(2*var(--vh))}
+.pwrap h1{font:700 calc(4*var(--vh))/1.1 Georgia,serif;margin:0;color:#f6dfaa}
+.pstar{color:#f5cf70;font-size:calc(6*var(--vh));line-height:1;text-shadow:0 0 calc(2.4*var(--u)) #e9bb58}
+.ptree{width:100%;max-width:calc(160*var(--vh));position:relative;isolation:isolate}
+.ptree:before{content:'';position:absolute;inset:-4% 0 0;background:linear-gradient(110deg,#194b34,#30704b,#123d29);clip-path:polygon(50% 0,68% 25%,62% 25%,79% 50%,73% 50%,91% 75%,85% 75%,100% 100%,0 100%,15% 75%,9% 75%,27% 50%,21% 50%,38% 25%,32% 25%);z-index:-1}
+.ptier{display:flex;justify-content:center;gap:calc(1*var(--vw));margin:0 auto calc(1*var(--vh))}
+.pz{width:18%;min-height:calc(13*var(--vh));padding:calc(.7*var(--vh)) calc(.5*var(--vw));border:2px solid #d9b86d;border-radius:calc(1.3*var(--u));background:linear-gradient(145deg,#a43d43,#651c29);color:#fff8e8;box-shadow:0 4px 10px #0006;font-size:calc(2.15*var(--vh));line-height:1.13;overflow-wrap:anywhere;display:flex;flex-direction:column;justify-content:center;transition:transform .3s,box-shadow .3s}
+.ptier .pz:nth-child(even){background:linear-gradient(145deg,#b68a3b,#77521d)}
+.ptier .pz.got{background:#294638;color:#9ba99e;border-color:#607565;box-shadow:none}
+.pz.got .pname{text-decoration:line-through}
+.pz.sel{transform:scale(1.08);box-shadow:0 0 0 calc(.4*var(--u)) #fff,0 0 calc(4*var(--u)) #f5cf70;z-index:2}
+.pnum{display:block;font:bold calc(2.6*var(--vh)) Arial,sans-serif;color:#ffe2a0;margin-bottom:calc(.5*var(--vh))}
+.pwin{display:block;font:bold calc(1.8*var(--vh)) Arial,sans-serif;color:#f5d48b;margin-top:calc(.5*var(--vh))}
+.ptrunk{width:calc(7*var(--vw));height:calc(3*var(--vh));background:#775039;border-radius:0 0 5px 5px}
+.plights{color:#eac67d;letter-spacing:1em;font-size:calc(1.5*var(--vh));margin:calc(.2*var(--vh)) 0}
+.pcount{margin-top:calc(1*var(--vh));font:calc(1.8*var(--vh)) Arial,sans-serif}
+.pdlg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#000a;z-index:3}
+.pdlg>div{background:#fff3dc;color:#193c2b;border:3px solid #c49a48;border-radius:18px;width:min(85%,calc(110*var(--vh)));padding:calc(3*var(--vh)) calc(3*var(--vw));animation:pin .4s ease-out}
+@keyframes pin{from{transform:scale(.8);opacity:0}}
+.pdlg h2{font:700 calc(5*var(--vh))/1.15 Georgia,serif;margin:calc(1*var(--vh)) 0}
+.pdlg p{font-size:calc(2.4*var(--vh));margin:0;letter-spacing:.06em}
+.pdlg .pw{font:700 calc(5*var(--vh)) Georgia,serif;color:#21543a;margin-top:calc(1.5*var(--vh));letter-spacing:0}
+.prz{display:grid;gap:6px}
+.przi{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;text-align:left;min-height:56px;background:#0b1648;border:2px solid var(--line)}
+.przi .n{font-family:Anton;color:var(--gold);text-align:center}
+.przi .t{font:600 17px/1.2 'Barlow Condensed',sans-serif}
+.przi small{display:block;color:var(--green);font:600 14px Barlow,sans-serif}
+.przi.got{opacity:.65;border-style:dashed}
+#prizeBtn{white-space:nowrap}#prizeBtn.on{background:#21543a;border-color:#3a8f63}
+@media(min-width:700px){.prz{grid-template-columns:1fr 1fr}}
 @media(prefers-reduced-motion:reduce){.cube{animation:none!important;transform:translateZ(calc(var(--d)/-2)) rotateX(180deg)}.bigx.show,.mq::after,.conf i{animation:none}.bigx.show{opacity:1}}
 </style>
 </head>
@@ -484,9 +516,9 @@ i{color:var(--mute)}
 
 <div id="host" hidden>
  <header class="hh">
-  <div class="hrow"><b id="hTitle">Feud Night</b><span id="tvpill" class="pill">TV: connecting…</span><button class="sm" data-act="musbtn" id="musBtn" hidden aria-pressed="true">♪ On</button><button class="sm" data-act="undo" id="undoBtn">Undo</button></div>
+  <div class="hrow"><b id="hTitle">Feud Night</b><span id="tvpill" class="pill">TV: connecting…</span><button class="sm" data-act="prizeswap" id="prizeBtn">Prizes</button><button class="sm" data-act="musbtn" id="musBtn" hidden aria-pressed="true">♪ On</button><button class="sm" data-act="undo" id="undoBtn">Undo</button></div>
   <nav class="tabs" aria-label="Sections">
-   <button data-act="tab" data-v="play">Play</button><button data-act="tab" data-v="fm">Fast money</button><button data-act="tab" data-v="edit">Edit</button><button data-act="tab" data-v="tv">TV link</button>
+   <button data-act="tab" data-v="play">Play</button><button data-act="tab" data-v="fm">Fast money</button><button data-act="tab" data-v="edit">Edit</button><button data-act="tab" data-v="prizes">Prizes</button><button data-act="tab" data-v="tv">TV link</button>
   </nav>
  </header>
  <main id="hp"></main>
@@ -642,6 +674,11 @@ function route(){
 
 /* ================= HOST ================= */
 let sndTarget = null;
+/* prize tree: its own state, kept apart from game resets */
+const PRIZE_NAMES = ['Prabangi itališka vakarienė','Išskirtinė aukštosios juvelyrikos kolekcija','Prancūziški pusryčiai Paryžiuje','Tobulo nakties miego formulė','Neribotų šeimos pramogų abonementas','Egzotiškos atostogos Bahamuose','Kelionė aplink pasaulį be vizų','Prabangi aromaterapijos sesija','„Michelin“ žvaigždutės vertas stalo serviravimo rinkinys','Poilsis penkių žvaigždučių viešbutyje','Paprastas baltas vokas','Išskirtinė pirkinių vežimėlių žetonų kolekcija','Investicinis portfelis su pradiniu kapitalu','Apsipirkimas organizatorių sąskaita'];
+let P = (() => { const s = ls.get('ff_prizes'); const o = s && typeof s === 'object' ? s : {};
+ return {names: Array.isArray(o.names) && o.names.length === 14 ? o.names.map(String) : PRIZE_NAMES.slice(), claimed: Array.isArray(o.claimed) ? o.claimed.filter(k => Number.isInteger(k) && k >= 0 && k < 14) : [], winners: o.winners && typeof o.winners === 'object' ? o.winners : {}, sel: null, last: null}; })();
+const saveP = () => ls.set('ff_prizes', {names: P.names, claimed: P.claimed, winners: P.winners});
 /* background music: stored on this phone (IndexedDB), sent to the TV in chunks over the relay */
 let musName = '', musStat = '', musRec = null;
 const idb = (mode, fn) => new Promise((res, rej) => { try { const o = indexedDB.open('feudnight', 1); o.onupgradeneeded = () => o.result.createObjectStore('kv'); o.onerror = () => rej(o.error);
@@ -686,6 +723,7 @@ function pub(){
   teams: [0,1].map(i => ({n: G.teams[i], s: H.scores[i]})),
   round: {i: H.ri + 1, of: G.rounds.length, m: r.m || 1, q: H.showQ && H.qOn ? r.q : '', n: r.a.length,
    slots: r.a.map((a,i) => H.rev[i] ? {t: a[0], p: num(a[1])} : null), strikes: H.strikes, bank: curBank(), aw: H.awarded ? H.bankTo : -1},
+  prizes: {names: P.names, claimed: P.claimed, winners: P.winners, sel: P.sel, last: P.last},
   fm: {rows: F.rows.map((row,pi) => row.map(c => (c.shown || c.ans) && !(pi === 0 && F.hideP1) ? {t: c.t, p: c.shown ? num(c.p) : null} : null)),
    cover: F.hideP1, total: fmTotal(), run: F.run, remain: timeLeft(), target: 200}};
 }
@@ -715,7 +753,7 @@ let pushT = 0;
 function softPush(ms){ saveG(); clearTimeout(pushT); pushT = setTimeout(() => { ls.set('ff_live', H); send(pub()); }, ms || 450); }
 
 function setMode(m){
- snap(); H.mode = m;
+ snap(); if(m === 'prizes' && H.mode !== 'prizes') H.prevMode = H.mode; H.mode = m;
  if(m === 'end'){ H.winner = H.scores[0] === H.scores[1] ? -1 : (H.scores[0] > H.scores[1] ? 0 : 1); fx('fanfare'); }
  else if(m === 'round') fx('whoosh');
  if(m === 'fm' && tab !== 'fm') tab = 'fm';
@@ -793,6 +831,21 @@ const ACT = {
  resetmatch(b){ if(!arm(b)) return; snap(); const keep = H.showQ; H = fresh(); H.showQ = keep; push(); toast('Scores reset'); },
  mup(){ const f = $('#musFile'); f.value = ''; f.click(); },
  mdel(b){ if(!arm(b)) return; musRec = null; musName = ''; idb('readwrite', st => st.delete('music')).catch(() => {}); musSend(null); renderHost(); toast('Music removed'); },
+ prizeswap(){ snap(); if(H.mode === 'prizes'){ H.mode = H.prevMode && H.prevMode !== 'prizes' ? H.prevMode : 'title'; tab = H.mode === 'fm' ? 'fm' : 'play'; }
+  else { H.prevMode = H.mode; H.mode = 'prizes'; tab = 'prizes'; }
+  ls.set('ff_tab', tab); push(); scrollTo(0, 0); },
+ prizepick(b){ const k = +b.dataset.i; if(P.claimed.includes(k)) return; P.sel = k; if(H.mode !== 'prizes'){ H.prevMode = H.mode; H.mode = 'prizes'; } push(); },
+ prizecancel(){ P.sel = null; push(); },
+ prizeok(){ const k = P.sel, w = (($('#pwin') || {}).value || '').trim().slice(0, 60);
+  if(k == null) return; if(!w){ toast('Type the winner’s name'); $('#pwin').focus(); return; }
+  if(!P.claimed.includes(k)){ P.claimed.push(k); P.winners[k] = w; }
+  P.sel = null; P.last = {k, w, id: Date.now()}; saveP(); fx('award'); push(); toast(w + ' – ' + P.names[k]); },
+ prizeundo(){ if(!P.claimed.length) return; const k = P.claimed.pop(); delete P.winners[k]; P.last = null; saveP(); push(); toast('Prize ' + (k + 1) + ' is back on the tree'); },
+ prizereset(b){ if(!arm(b)) return; P.claimed = []; P.winners = {}; P.sel = null; P.last = null; saveP(); push(); toast('All prizes are back on the tree'); },
+ prizecopy(){ copy(P.claimed.map(k => `${k + 1}. ${P.names[k]} — ${P.winners[k] || '—'}`).join('\n') || 'Dar niekas nelaimėjo.'); },
+ prizenames(){ const lines = (($('#pnames') || {}).value || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+  if(lines.length !== 14){ toast('The tree needs exactly 14 prizes (you have ' + lines.length + ')'); return; }
+  P.names = lines.map(s => s.slice(0, 90)); saveP(); push(); toast('Prize names saved'); },
  musbtn(){ musMenu = !musMenu; renderMusMenu(); },
  musset(b){ snap(); const v = b.dataset.v; if(v === 'off') H.music = false; else { H.music = true; H.musVol = v === 'auto' ? null : +v; }
   musMenu = false; renderMusMenu(); push(); toast(v === 'off' ? 'Music off' : v === 'auto' ? 'Music: automatic volume' : 'Music at ' + v + '%'); },
@@ -863,7 +916,7 @@ function toText(){
  return [...G.rounds.map(r => (r.m > 1 ? 'x' + r.m + ': ' : '') + line(r.q, r.a)), ...G.fm.filter(f => f.q).map(f => 'FM: ' + line(f.q, f.a))].join('\n');
 }
 
-const screenBtns = () => [['title','Title'],['round','Board'],['fm','Fast money'],['end','Winner']].map(([v,t]) => `<button class="${H.mode === v ? 'sel' : ''}" data-act="screen" data-v="${v}">${t}</button>`).join('');
+const screenBtns = () => [['title','Title'],['round','Board'],['fm','Fast money'],['end','Winner'],['prizes','Prizes']].map(([v,t]) => `<button class="${H.mode === v ? 'sel' : ''}" data-act="screen" data-v="${v}">${t}</button>`).join('');
 
 const STEPS = [['faceoff','Face-off'],['choose','Play or pass'],['play','Play'],['steal','Steal'],['done','Reveal']];
 function phaseHTML(){
@@ -987,6 +1040,25 @@ function pairText(){
   : s === 'notfound' ? "Can't find TV " + c + ' yet. Check the code on the TV. Still trying.'
   : s === 'offline' ? 'No connection to the pairing service. Retrying.' : s === 'nolib' ? 'The pairing service did not load. Check this phone is online and reload.' : 'Not paired yet.';
 }
+function prizesHTML(){
+ const left = 14 - P.claimed.length;
+ return `<div class="screens">${screenBtns()}</div>
+ <section class="ed">
+ <h2>Prize tree</h2>
+ <p class="hint">Liko prizų: ${left} iš 14. Tap a prize when someone picks it: the TV highlights it, then type the winner's name.</p>
+ <div class="row">${H.mode === 'prizes' ? '<button data-act="prizeswap">← Back to the game on the TV</button>' : '<button class="gold" data-act="screen" data-v="prizes">Show the prize tree on the TV</button>'}</div>
+ <div id="pvSlot"></div>
+ <div class="prz">${P.names.map((n, k) => { const got = P.claimed.includes(k);
+  return `<button class="przi ${got ? 'got' : ''}" data-act="prizepick" data-i="${k}" ${got ? 'aria-disabled="true"' : ''}><span class="n">${String(k + 1).padStart(2, '0')}</span><span class="t">${esc(n)}${got ? `<small>✓ ${esc(P.winners[k] || '')}</small>` : ''}</span></button>`; }).join('')}</div>
+ <div class="row"><button data-act="prizeundo" ${P.claimed.length ? '' : 'disabled'}>Undo the last prize</button><button data-act="prizecopy">Copy the winners list</button><button data-act="prizereset">Put all prizes back</button></div>
+ <h2>Winners</h2>
+ ${P.claimed.length ? `<ol class="steps">${P.claimed.map(k => `<li>${esc(P.names[k])}: <b>${esc(P.winners[k] || '—')}</b></li>`).join('')}</ol>` : '<p class="hint">No winners yet.</p>'}
+ <h2>Prize names</h2>
+ <p class="hint">One prize per line, exactly 14, top of the tree first.</p>
+ <textarea id="pnames" rows="8">${esc(P.names.join('\n'))}</textarea>
+ <div class="row"><button data-act="prizenames">Save prize names</button></div>
+ </section>`;
+}
 function tvHTML(){
  if(SA) return `<section class="ed">
  <h2>Connect the TV</h2>
@@ -1032,6 +1104,13 @@ const tvStatusText = () => !roomOk ? 'Live link not connected yet. Check you are
 let editBuilt = false;
 function popFor(){
  const T = G.teams, nm = t => esc(T[t]);
+ if(tab === 'prizes' || (P.sel != null && H.mode === 'prizes')){
+  if(P.sel == null) return null;
+  return {key: 'prize' + P.sel, html: `<p class="lbl">Prizas Nr. ${P.sel + 1}</p><h3>${esc(P.names[P.sel])}</h3>
+   <p class="hint">The TV is showing this prize. Who picked it?</p>
+   <label class="tnl">Winner's name<input id="pwin" maxlength="60" autocomplete="off" placeholder="Laimėtojo vardas"></label>
+   <button class="gold wide" data-act="prizeok">Give them the prize</button><button class="ghost wide" data-act="prizecancel">Cancel</button>`};
+ }
  if(tab !== 'play' && tab !== 'fm') return null;
  if(!H.started) return {key: 'names', html: `<p class="lbl">New game</p><h3>Who's playing?</h3>
    <p class="hint">Name the two teams. You can change them later in Edit.</p>
@@ -1067,7 +1146,7 @@ let popKey = '';
 function renderPop(){
  const el = $('#pop'), p = popFor();
  if(!p){ if(popKey){ el.innerHTML = ''; popKey = ''; } return; }
- const key = p.key + '|' + H.ri + '|' + H.phase + '|' + (H.notice || '');
+ const key = p.key + '|' + H.ri + '|' + H.phase + '|' + (H.notice || '') + '|' + tab;
  if(key === popKey) return;
  popKey = key; pickI = null;
  el.innerHTML = `<div class="sheet center" role="dialog" aria-modal="true"><div class="sbox pop">${p.html}</div></div>`;
@@ -1089,12 +1168,13 @@ function renderHost(force){
  $('#hTitle').textContent = G.title;
  document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('sel', b.dataset.v === tab));
  $('#undoBtn').disabled = !hist.length;
+ { const pb = $('#prizeBtn'), on = H.mode === 'prizes'; pb.textContent = on ? '← Game' : 'Prizes'; pb.classList.toggle('on', on); pb.setAttribute('aria-label', on ? 'Switch the TV back to the game' : 'Switch the TV to the prize tree'); }
  { const mb = $('#musBtn'), on = H.music !== false; mb.hidden = !SA; mb.textContent = !on ? '♪ Off' : H.musVol == null ? '♪ Auto' : '♪ ' + H.musVol + '%'; mb.setAttribute('aria-pressed', on ? 'true' : 'false'); mb.classList.toggle('mon', on); }
  const hp = $('#hp');
  if(tab === 'edit'){ renderPop(); if(force || !editBuilt){ if(pvNode && pvNode.parentNode) pvNode.remove(); hp.innerHTML = editHTML(); editBuilt = true; } else { const l = $('#libl'); if(l) l.innerHTML = libHTML(); } return; }
  editBuilt = false;
  if(pvNode && pvNode.parentNode) pvNode.remove();
- hp.innerHTML = tab === 'fm' ? fmHTML() : tab === 'tv' ? tvHTML() : playHTML();
+ hp.innerHTML = tab === 'fm' ? fmHTML() : tab === 'tv' ? tvHTML() : tab === 'prizes' ? prizesHTML() : playHTML();
  const slot = $('#pvSlot'); if(slot && pvNode) slot.appendChild(pvNode);
  renderPop();
 }
@@ -1110,7 +1190,7 @@ function initHost(){
  if(!H.ack || typeof H.ack !== 'object') H.ack = {};
  if(typeof H.qOn !== 'boolean') H.qOn = H.phase !== 'faceoff' || H.rev.some(Boolean) || H.fo.some(x => x != null);
  if(typeof H.started !== 'boolean') H.started = !!(H.scores[0] || H.scores[1] || H.ri > 0 || H.rev.some(Boolean));
- tab = ['play','fm','edit','tv'].includes(ls.get('ff_tab')) ? ls.get('ff_tab') : 'play';
+ tab = ['play','fm','edit','tv','prizes'].includes(ls.get('ff_tab')) ? ls.get('ff_tab') : 'play';
  phoneSnd = !!ls.get('ff_snd');
  pvOn = ls.get('ff_pv') !== false; pvBuild();
  renderHost(true); updatePv(Object.assign(pub(), {fx: null}));
@@ -1119,6 +1199,7 @@ function initHost(){
   const fn = ACT[b.dataset.act]; if(fn) fn(b);
   if(navigator.wakeLock && !initHost.wl){ initHost.wl = true; navigator.wakeLock.request('screen').catch(() => {}); }
  });
+ document.addEventListener('keydown', e => { if(e.key === 'Enter' && e.target && e.target.id === 'pwin'){ e.preventDefault(); ACT.prizeok(); } });
  document.addEventListener('input', e => {
   const el = e.target, f = el.dataset && el.dataset.f; if(!f || $('#host').hidden) return;
   const i = +el.dataset.i, j = +el.dataset.j, v = el.value;
@@ -1228,7 +1309,7 @@ function musFollow(){
  if(!mus) return;
  const on = audioOn && cur && cur.music !== false;
  const mv = Number(cur && cur.musVol);
- const target = !on ? 0 : (mv >= 0 && mv <= 100) ? mv / 100 : (cur.mode === 'title' || cur.mode === 'end') ? .7 : .05;
+ const target = !on ? 0 : (mv >= 0 && mv <= 100) ? mv / 100 : (cur.mode === 'title' || cur.mode === 'end' || cur.mode === 'prizes') ? .7 : .05;
  if(on && mus.paused) mus.play().catch(() => {});
  clearInterval(musVolT);
  musVolT = setInterval(() => {
@@ -1242,10 +1323,11 @@ function apply(p){
  if(cur && num(p.ts) <= num(cur.ts)) return;
  const prev = cur; cur = p;
  const fxId = p.fx && p.fx.id, xId = p.x && p.x.id;
- if(first){ first = false; lastFx = fxId; lastX = xId; }
+ if(first){ first = false; lastFx = fxId; lastX = xId; prizeFlash.id = p.prizes && p.prizes.last ? p.prizes.last.id : null; }
  else {
   if(fxId && fxId !== lastFx){ lastFx = fxId; if(audioOn){ play(String(p.fx.k)); if(p.fx.then) setTimeout(() => play(String(p.fx.then)), Math.min(5000, num(p.fx.d) || 900)); } }
   if(xId && xId !== lastX){ lastX = xId; flashX(num(p.x.n)); }
+  const pl = p.prizes && p.prizes.last; if(pl && pl.id && pl.id !== prizeFlash.id){ prizeFlash = {id: pl.id, until: Date.now() + 5000}; setTimeout(() => { if(cur) renderTV(cur, cur); }, 5100); }
  }
  const f = p.fm || {}; tvRun = !!f.run; tvRemain = num(f.remain); if(tvRun) tvEnd = Date.now() + tvRemain;
  renderTV(prev, p);
@@ -1277,6 +1359,21 @@ function boardScr(prev, p, st){
  <div class="board">${cells}</div>
  <div class="xs">${[1,2,3].map(k => XSVG.replace('<svg', `<svg class="${k <= x ? 'lit' : ''}"`)).join('')}</div>`;
 }
+let prizeFlash = {id: null, until: 0};
+function prizesScr(p, st){
+ const z = p.prizes || {}, names = Array.isArray(z.names) ? z.names : [], cl = Array.isArray(z.claimed) ? z.claimed : [], w = z.winners && typeof z.winners === 'object' ? z.winners : {};
+ let i = 0, rows = '';
+ for(const n of [2,3,4,5]){
+  rows += '<div class="ptier">';
+  for(let j = 0; j < n; j++, i++){ const k = i, got = cl.includes(k);
+   rows += `<div class="pz ${got ? 'got' : ''} ${z.sel === k ? 'sel' : ''}"><span class="pnum">${got ? '✓ ' : ''}${String(k + 1).padStart(2, '0')}</span><span class="pname">${esc(names[k])}</span>${got && w[k] ? `<span class="pwin">${esc(w[k])}</span>` : ''}</div>`; }
+  rows += '</div>'; if(n !== 5) rows += '<div class="plights">✦ · ✧ · ✦</div>';
+ }
+ let dlg = '';
+ if(Number.isInteger(z.sel) && names[z.sel] != null && !cl.includes(z.sel)) dlg = `<div class="pdlg"><div><p>PRIZAS NR. ${z.sel + 1}</p><h2>${esc(names[z.sel])}</h2><p>Kas pasirinko šį prizą?</p></div></div>`;
+ else if(st && st.id === 'stage' && z.last && Number.isInteger(z.last.k) && Date.now() < prizeFlash.until) dlg = `<div class="pdlg"><div><p>PRIZAS NR. ${z.last.k + 1}</p><h2>${esc(names[z.last.k])}</h2><p>Laimėtojas</p><div class="pw">${esc(z.last.w)}</div></div></div>`;
+ return `<div class="pwrap"><header><p>✦ KALĖDOS 2026 ✦</p><h1>Didysis Kalėdų žaidimas</h1><p>PRIZŲ EGLUTĖ</p></header><div class="pstar">★</div><div class="ptree">${rows}</div><div class="ptrunk"></div><div class="pcount">Liko prizų: ${Math.max(0, names.length - cl.length)} iš ${names.length}</div></div>${dlg}`;
+}
 function fmScr(p, left){
  const f = p.fm || {}, rows = Array.isArray(f.rows) ? f.rows : [[],[]], tot = num(f.total), tgt = num(f.target) || 200;
  const col = pi => Array.from({length:5}, (_,i) => { const c = (rows[pi] || [])[i]; return `<div class="fr">${c && typeof c === 'object' ? `<span class="ft">${esc(c.t)}</span><span class="fp">${c.p == null ? '' : num(c.p)}</span>` : '<span class="ft"></span><span class="fp"></span>'}</div>`; }).join('');
@@ -1290,10 +1387,10 @@ function endScr(p){
  return `<div class="win"><p>${tie ? "It's a tie!" : 'Tonight\'s winners'}</p><h1>${tie ? 'Honours even' : esc((t[w] || {}).n)}</h1><div class="finals">${[0,1].map(i => `<div>${esc((t[i] || {}).n)}<b>${num((t[i] || {}).s)}</b></div>`).join('')}</div></div>${confetti()}`;
 }
 function drawStage(st, prev, p, left){
- const m = ['title','round','fm','end'].includes(p.mode) ? p.mode : 'title';
+ const m = ['title','round','fm','end','prizes'].includes(p.mode) ? p.mode : 'title';
  st.className = 'stage m-' + m;
  const t = p.teams || [];
- st.innerHTML = m === 'round' ? boardScr(prev, p, st) : m === 'fm' ? fmScr(p, left) : m === 'end' ? endScr(p)
+ st.innerHTML = m === 'round' ? boardScr(prev, p, st) : m === 'fm' ? fmScr(p, left) : m === 'end' ? endScr(p) : m === 'prizes' ? prizesScr(p, st)
   : `<div><div class="mq"><h1>${esc(p.title)}</h1></div><div class="vs"><span>${esc((t[0] || {}).n)}</span><i>vs</i><span>${esc((t[1] || {}).n)}</span></div></div>`;
  st.querySelectorAll('.cube').forEach(c => { const hh = c.offsetHeight; if(hh) c.style.setProperty('--d', hh + 'px'); });
  if(st.querySelector('.turn')) setTimeout(() => st.querySelectorAll('.turn').forEach(e => { e.classList.remove('turn'); e.classList.add('done'); }), 1500);
