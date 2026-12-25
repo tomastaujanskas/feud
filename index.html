@@ -257,7 +257,7 @@ i{color:var(--mute)}
 .tabs button{flex:1;border-radius:10px;background:transparent;border-color:transparent;color:var(--mute);white-space:nowrap}
 .tabs button.sel{background:var(--panel2);color:#fff;border-color:var(--line)}
 #hp{padding:12px 14px 40px;max-width:1100px;margin:0 auto}
-.screens{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:12px}
+.screens{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:12px}
 .screens button{font-size:14px;padding:6px 4px;background:transparent}
 .screens button.sel{background:var(--gold);color:#1a1300;border-color:var(--gold)}
 .play{display:grid;gap:14px}
@@ -362,6 +362,7 @@ i{color:var(--mute)}
 .sbox.pop .hint{margin:0}
 .sbox.pop .wide{min-height:52px;font-size:18px}
 .tnl{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+.tnl select{font-size:18px;min-height:52px}
 .tnl input{font-size:20px;min-height:52px}
 .pvwrap{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px 8px 8px}
 .pvh{display:flex;align-items:center;gap:8px;margin-bottom:4px}
@@ -518,7 +519,7 @@ i{color:var(--mute)}
  <header class="hh">
   <div class="hrow"><b id="hTitle">Feud Night</b><span id="tvpill" class="pill">TV: connecting…</span><button class="sm" data-act="prizeswap" id="prizeBtn">Prizes</button><button class="sm" data-act="musbtn" id="musBtn" hidden aria-pressed="true">♪ On</button><button class="sm" data-act="undo" id="undoBtn">Undo</button></div>
   <nav class="tabs" aria-label="Sections">
-   <button data-act="tab" data-v="play">Play</button><button data-act="tab" data-v="fm">Fast money</button><button data-act="tab" data-v="edit">Edit</button><button data-act="tab" data-v="prizes">Prizes</button><button data-act="tab" data-v="tv">TV link</button>
+   <button data-act="tab" data-v="play">Play</button><button data-act="tab" data-v="edit">Edit</button><button data-act="tab" data-v="prizes">Prizes</button><button data-act="tab" data-v="tv">TV link</button>
   </nav>
  </header>
  <main id="hp"></main>
@@ -549,20 +550,29 @@ const ls = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e
 const mlabel = m => m === 3 ? 'Triple points' : m === 2 ? 'Double points' : 'Single points';
 const XSVG = '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M20 20 80 80M80 20 20 80" stroke="#fff" stroke-width="28" stroke-linecap="round"/><path d="M20 20 80 80M80 20 20 80" stroke="#e11d2e" stroke-width="17" stroke-linecap="round"/></svg>';
 
-const SAMPLE = {title:"Christmas Feud Night", teams:["The Elves","The Reindeer"],
- rounds:[
-  {q:"Name something people put on top of a Christmas tree", m:1, a:[["Star",38],["Angel",29],["Fairy",12],["Bow",7],["Snowflake",5],["Santa",4]]},
-  {q:"Name something you'd find in a Christmas stocking", m:1, a:[["Sweets",31],["Socks",18],["Satsuma",15],["Toys",12],["Chocolate coins",9],["Lip balm",5],["Batteries",3]]},
-  {q:"Name a food on the table at Christmas dinner", m:2, a:[["Turkey",41],["Roast potatoes",20],["Sprouts",14],["Pigs in blankets",10],["Stuffing",6],["Gravy",4]]},
-  {q:"Name something people do on Boxing Day", m:3, a:[["Eat leftovers",35],["Hit the sales",27],["Watch football",14],["Go for a walk",10],["Visit family",8]]}
- ],
- fm:[
-  {q:"Name a Christmas film", a:[["Home Alone",32],["Elf",24],["Love Actually",15],["Die Hard",9],["The Grinch",7]]},
-  {q:"Name something that runs out at Christmas", a:[["Batteries",30],["Wrapping paper",22],["Sellotape",18],["Patience",12],["Money",10]]},
-  {q:"Name one of Santa's reindeer", a:[["Rudolph",45],["Dasher",15],["Comet",10],["Blitzen",8],["Prancer",7],["Dancer",6]]},
-  {q:"Name a game families play at Christmas", a:[["Charades",28],["Monopoly",22],["Cards",15],["Trivial Pursuit",12],["Scrabble",9]]},
-  {q:"Name something you leave out for Santa", a:[["Mince pie",40],["Milk",22],["Carrot",18],["Cookies",10],["Sherry",7]]}
- ]};
+const SETS = [
+ {set:1, title:"Kalėdinis žaidimas 1", rounds:[
+  {q:"Ką žmonės deda ant sniego senio?", m:1, a:[["Kibirą", 43], ["Morką", 25], ["Kepurę", 15], ["Puodą", 6], ["Šaliką", 3], ["Šakas", 2]]},
+  {q:"Kas asocijuojasi su Kalėdų Seneliu?", m:1, a:[["Dovanos", 27], ["Barzda", 25], ["Elniai/rogės", 18], ["Kostiumas", 9], ["Elfai", 5]]},
+  {q:"Kam sunkiausia išrinkti dovaną?", m:1, a:[["Antrai pusei", 33], ["Vaikams", 27], ["Tėvams", 15], ["Broliui/sesei", 5], ["Marčiai/žentui", 5], ["Sau", 5], ["Uošviams", 2]]},
+  {q:"Su kuo asocijuojasi Kūčios?", m:2, a:[["Kūčiukai", 29], ["Šeima", 24], ["Silkė", 11], ["Kalėdaičiai", 7], ["Valgymas", 5], ["Eglutė", 4], ["Kalėdos", 4], ["Ramybė", 4]]},
+  {q:"Kalėdinių salotų ingredientas", m:3, a:[["Žirneliai", 20], ["Bulvės", 14], ["Majonezas", 13], ["Silkė", 11], ["Burokėlis", 8], ["Grybai", 6], ["Pupelės", 5], ["Kiaušinis", 4]]}
+ ]},
+ {set:2, title:"Kalėdinis žaidimas 2", rounds:[
+  {q:"Be Kalėdų Senelio, įvardykite kalėdinį personažą", m:1, a:[["Snieguolė", 28], ["Elnias", 24], ["Grinčas", 10], ["Sniego senis", 9], ["Nykštukai", 7]]},
+  {q:"Ką žmonės daro, kai iškrenta pirmas sniegas?", m:1, a:[["Džiaugiasi", 33], ["Lipdo", 16], ["Mėto gniūžtes", 11], ["Fotografuoja", 7], ["Dalijasi internete", 5], ["Kasa sniegą", 4], ["Grožisi", 3], ["Keikiasi", 3]]},
+  {q:"Ką žmonės pirmiausia daro Kalėdų rytą?", m:1, a:[["Džiaugiasi dovanomis", 25], ["Ieško dovanų", 20], ["Valgo", 10], ["Atsikelia", 8], ["Eina į bažnyčią", 8], ["Sveikina vieni kitus", 7], ["Ilgai miega", 4], ["Prausiasi", 4]]},
+  {q:"Įvardykite patiekalą, kuris būna ant Kūčių stalo", m:2, a:[["Kūčiukai", 42], ["Silkė", 37], ["Kalėdaitis", 8], ["Aguonpienis", 3], ["Kisielius", 3], ["Žuvis", 3]]},
+  {q:"Dovana, kurios žmonės nemėgsta gauti", m:3, a:[["Indai", 15], ["Rūbai", 10], ["Suvenyrai", 8], ["Knyga", 7], ["Vonios reikmenys", 6], ["Patalynė", 5], ["Žvakė", 5]]}
+ ]},
+ {set:3, title:"Kalėdinis žaidimas 3", rounds:[
+  {q:"Kaip galėtumėte pralinksminti vaiką?", m:1, a:[["Grimasomis", 25], ["Žaidimais", 15], ["Juoku", 9], ["Kalbinimu", 9], ["Kutenimu", 8], ["Saldumynais", 6], ["Dainomis", 4]]},
+  {q:"Šalis, kurioje per Kalėdas oras kaip pas mus vasarą", m:1, a:[["Australija", 37], ["Egiptas", 15], ["Ispanija", 9], ["JAV", 8], ["Graikija", 5]]},
+  {q:"Ką veikiate gruodžio 24 dieną?", m:1, a:[["Gaminu", 28], ["Švenčiu", 26], ["Valgau", 19], ["Būnu su šeima", 6], ["Meldžiuosi", 5], ["Ilsiuosi", 4], ["Pakuoju dovanas", 3], ["Puošiu eglutę", 2]]},
+  {q:"Be dovanų, ką dar perkate Kalėdoms?", m:2, a:[["Eglutę", 41], ["Maistą", 22], ["Žaisliukus", 18], ["Dovanų popierių", 11]]},
+  {q:"Kas nuo šventinio stalo dingsta greičiausiai?", m:3, a:[["Balta mišrainė", 25], ["Saldumynai", 11], ["Silkė", 10], ["Gėrimai", 9], ["Mėgstamiausi patiekalai", 8], ["Mandarinai", 4], ["Mėsa", 3], ["Kūčiukai", 2]]}
+ ]}
+];
 
 /* ---------- sound (synthesised, no files) ---------- */
 let AC = null, OUT = null, NB = null;
@@ -626,7 +636,7 @@ const SFX = {
  tick(){ fmBell(1900, 0, .07, .16, 1.41, 2); }
 };
 /* your own clips: stored as small data: URLs in db "sounds/<slot>" */
-const SLOTS = [['ding','Correct answer','ding'],['buzz','Strike / wrong answer','buzz'],['award','Points banked','award'],['round','New round','whoosh'],['fanfare','Winner / fast money win','fanfare'],['dup','Duplicate answer (fast money)','dup'],['yousaid','"You said…" before each fast money answer','yousaid']];
+const SLOTS = [['ding','Correct answer','ding'],['buzz','Strike / wrong answer','buzz'],['award','Points banked','award'],['round','New round','whoosh'],['fanfare','Winner','fanfare']];
 const SLOT_OF = {ding:'ding', reveal:'ding', buzz:'buzz', dup:'dup', award:'award', whoosh:'round', fanfare:'fanfare', yousaid:'yousaid'};
 const custom = {};
 /* sounds shipped with the site (set by the stand-alone build); an uploaded clip still wins */
@@ -695,9 +705,9 @@ function musLoad(){ idb('readonly', st => st.get('music')).then(rec => { if(rec 
 let G, H, tab, phoneSnd, lastPub = null, libDocs = [], tvCount = 0, roomOk = false;
 const hist = [];
 function norm(g){
- g = g && typeof g === 'object' ? g : clone(SAMPLE);
+ g = g && typeof g === 'object' ? g : clone(SETS[0]);
  const ans = list => (Array.isArray(list) ? list : []).slice(0,8).map(x => [String((x||[])[0] ?? ''), num((x||[])[1])]);
- const out = {id: typeof g.id === 'string' ? g.id : undefined, title: String(g.title || 'Feud Night'),
+ const out = {set: SETS.some(s => s.set === g.set) ? g.set : undefined, id: typeof g.id === 'string' ? g.id : undefined, title: String(g.title || 'Feud Night'),
   teams: [0,1].map(i => String((g.teams||[])[i] || ('Team ' + 'AB'[i]))),
   rounds: (Array.isArray(g.rounds) ? g.rounds : []).map(r => ({q: String((r||{}).q || ''), m: [1,2,3].includes(+(r||{}).m) ? +r.m : 1, a: ans((r||{}).a)})),
   fm: Array.from({length:5}, (_,i) => { const f = (Array.isArray(g.fm) ? g.fm[i] : null) || {}; return {q: String(f.q || ''), a: ans(f.a)}; })};
@@ -766,6 +776,20 @@ function goRound(i){
 function arm(b){ if(b.dataset.armed === '1') return true; const t = b.textContent; b.dataset.armed = '1'; b.textContent = 'Tap again to confirm'; setTimeout(() => { if(b.isConnected){ b.dataset.armed = ''; b.textContent = t; } }, 3000); return false; }
 
 let pickI = null;
+/* a new match keeps the host's own settings (music, question switch), not the scores */
+const freshKeep = () => Object.assign(fresh(), {showQ: H.showQ, music: H.music, musVol: H.musVol});
+const qKey = g => JSON.stringify((g.rounds || []).map(r => [r.q, r.m, r.a]));
+/* keep the host's own or edited questions: put them in the library before another game replaces them */
+function backupGame(){
+ if(!db || SETS.some(s => qKey(s) === qKey(G)) || !G.rounds.some(r => r.q)) return;
+ const id = G.id || ('g' + Date.now().toString(36)), g = clone(G); g.id = id;
+ db.collection('games').doc(id).set({title: g.title, updated: Date.now(), game: g}).catch(() => {});
+}
+function useGame(v){
+ const src = v.startsWith('s') ? SETS.find(s => 's' + s.set === v) : (libDocs.find(d => 'l' + d.id === v) || {}).game;
+ if(!src) return false;
+ backupGame(); const teams = G.teams.slice(); G = norm(clone(src)); G.teams = teams; if(v.startsWith('l')) G.id = v.slice(1); return true;
+}
 function bankTo(t){ const v = curBank(); H.scores[t] += v; H.banked = v; H.bankTo = t; H.awarded = true; H.phase = 'done'; toast(v + ' points to ' + G.teams[t]); }
 function settleFaceoff(t){
  const a = H.fo, o = 1 - t;
@@ -808,7 +832,7 @@ const ACT = {
  rest(){ if(H.phase !== 'done') return; snap(); R().a.forEach((a,i) => { if(!H.rev[i]){ H.rev[i] = 2; H.who[i] = -1; } }); fx('reveal'); push(); },
  resetround(b){ if(!arm(b)) return; goRound(H.ri); },
  prev(){ goRound(H.ri - 1); },
- next(){ if(H.ri + 1 < G.rounds.length) goRound(H.ri + 1); else setMode('fm'); },
+ next(){ if(H.ri + 1 < G.rounds.length) goRound(H.ri + 1); else { H.ack.done = true; setMode('end'); } },
  adj(b){ snap(); const t = +b.dataset.i; H.scores[t] += +b.dataset.j; push(); },
  showq(b){ snap(); H.showQ = b.checked; push(); },
  fmp(b){ H.fm.p = +b.dataset.i; if(H.fm.p === 1 && !H.fm.hideP1){ H.fm.hideP1 = true; } H.fm.run = false; H.fm.remain = (H.fm.p ? 25 : 20) * 1000; H.fm.dur = H.fm.p ? 25 : 20; push(); },
@@ -828,7 +852,7 @@ const ACT = {
  tset(b){ H.fm.dur = +b.dataset.i; H.fm.run = false; H.fm.remain = H.fm.dur * 1000; push(); },
  tgo(){ const F = H.fm; if(F.run){ F.remain = timeLeft(); F.run = false; } else { if(F.remain <= 0) F.remain = F.dur * 1000; F.at = Date.now(); F.run = true; if(H.mode !== 'fm') H.mode = 'fm'; } push(); },
  fmclear(b){ if(!arm(b)) return; snap(); H.fm = fresh().fm; push(); },
- resetmatch(b){ if(!arm(b)) return; snap(); const keep = H.showQ; H = fresh(); H.showQ = keep; push(); toast('Scores reset'); },
+ resetmatch(b){ if(!arm(b)) return; snap(); H = freshKeep(); push(); toast('Scores reset'); },
  mup(){ const f = $('#musFile'); f.value = ''; f.click(); },
  mdel(b){ if(!arm(b)) return; musRec = null; musName = ''; idb('readwrite', st => st.delete('music')).catch(() => {}); musSend(null); renderHost(); toast('Music removed'); },
  prizeswap(){ snap(); if(H.mode === 'prizes'){ H.mode = H.prevMode && H.prevMode !== 'prizes' ? H.prevMode : 'title'; tab = H.mode === 'fm' ? 'fm' : 'play'; }
@@ -856,7 +880,8 @@ const ACT = {
  pair(){ const c = ($('#pcode').value || '').trim().toUpperCase(); if(!/^[A-Z0-9]{4}$/.test(c)){ toast('The TV code has 4 letters'); return; } if(LINK) LINK.pair(c); },
  startgame(){
   const n = [0,1].map(i => (($('#tn' + i) || {}).value || '').trim().slice(0, 40));
-  snap(); n.forEach((v, i) => { if(v) G.teams[i] = v; }); saveG();
+  const pick = ($('#gpick') || {}).value || 'cur'; if(pick !== 'cur') useGame(pick);
+  hist.length = 0; H = freshKeep(); n.forEach((v, i) => { if(v) G.teams[i] = v; }); saveG();
   H.started = true; H.mode = 'title'; fx('fanfare'); push(); toast(G.teams[0] + ' vs ' + G.teams[1]);
  },
  qnow(){ snap(); H.qOn = true; push(); },
@@ -878,13 +903,15 @@ const ACT = {
  sorta(b){ const i = +b.dataset.i; if(i === H.ri && H.rev.some(Boolean)){ toast('Round is live: finish it before sorting'); return; } G.rounds[i].a.sort((x,y) => y[1]-x[1]); saveG(); softPush(); renderHost(true); },
  fadda(b){ const f = G.fm[+b.dataset.i]; if(f.a.length < 8) f.a.push(['',0]); saveG(); renderHost(true); },
  fdela(b){ G.fm[+b.dataset.i].a.splice(+b.dataset.j,1); saveG(); renderHost(true); },
- newg(b){ if(!arm(b)) return; snap(); G = norm({title:'New game', teams:['Team A','Team B'], rounds:[{q:'',m:1,a:[['',0],['',0],['',0],['',0]]}]}); H = fresh(); saveG(); push(); renderHost(true); },
- sample(b){ if(!arm(b)) return; snap(); G = norm(clone(SAMPLE)); H = fresh(); saveG(); push(); renderHost(true); },
+ newg(b){ if(!arm(b)) return; backupGame(); G = norm({title:'New game', teams:['Team A','Team B'], rounds:[{q:'',m:1,a:[['',0],['',0],['',0],['',0]]}]}); hist.length = 0; H = freshKeep(); saveG(); push(); renderHost(true); },
+ newmatch(){ H.asking = true; tab = 'play'; ls.set('ff_tab', tab); renderHost(true); },
+ newcancel(){ H.asking = false; renderHost(true); },
+ useset(b){ if(!arm(b)) return; if(!useGame(b.dataset.v)) return; hist.length = 0; H = freshKeep(); saveG(); tab = 'play'; ls.set('ff_tab', tab); push(); scrollTo(0, 0); },
  async save(){ if(!db){ toast('Library needs the live connection'); return; }
   const id = G.id || ('g' + Date.now().toString(36)); G.id = id; saveG();
   try { await db.collection('games').doc(id).set({title: G.title, updated: Date.now(), game: G}); toast('Saved to library'); }
   catch(e){ toast(e && e.code === 'quota_exceeded' ? 'Library is full: delete a game first' : 'Could not save, try again'); } },
- load(b){ if(!arm(b)) return; const d = libDocs.find(x => x.id === b.dataset.v); if(!d) return; snap(); G = norm(d.game); G.id = d.id; H = fresh(); saveG(); push(); renderHost(true); toast('Loaded ' + G.title); },
+ load(b){ if(!arm(b)) return; const d = libDocs.find(x => x.id === b.dataset.v); if(!d) return; if(d.id !== G.id) backupGame(); G = norm(d.game); G.id = d.id; hist.length = 0; H = freshKeep(); saveG(); push(); renderHost(true); toast('Loaded ' + G.title); },
  async delg(b){ if(!arm(b)) return; try { await db.collection('games').doc(b.dataset.v).delete(); toast('Deleted'); } catch(e){ toast('Could not delete'); } },
  import(b){ const txt = $('#bulk').value; const res = parseText(txt); if(!res.rounds.length && !res.fm.some(f => f.q)){ toast('No questions found in that text'); return; }
   if(!arm(b)) return; snap(); if(res.rounds.length){ G.rounds = res.rounds; H.ri = 0; H.rev = []; H.awarded = false; H.strikes = 0; }
@@ -916,7 +943,7 @@ function toText(){
  return [...G.rounds.map(r => (r.m > 1 ? 'x' + r.m + ': ' : '') + line(r.q, r.a)), ...G.fm.filter(f => f.q).map(f => 'FM: ' + line(f.q, f.a))].join('\n');
 }
 
-const screenBtns = () => [['title','Title'],['round','Board'],['fm','Fast money'],['end','Winner'],['prizes','Prizes']].map(([v,t]) => `<button class="${H.mode === v ? 'sel' : ''}" data-act="screen" data-v="${v}">${t}</button>`).join('');
+const screenBtns = () => [['title','Title'],['round','Board'],['end','Winner'],['prizes','Prizes']].map(([v,t]) => `<button class="${H.mode === v ? 'sel' : ''}" data-act="screen" data-v="${v}">${t}</button>`).join('');
 
 const STEPS = [['faceoff','Face-off'],['choose','Play or pass'],['play','Play'],['steal','Steal'],['done','Reveal']];
 function phaseHTML(){
@@ -941,7 +968,8 @@ function phaseHTML(){
  } else {
   const left = r.a.some((a,i) => !H.rev[i]);
   body = `<h3>${nm(H.bankTo)} won ${H.banked} points</h3><p class="hint">${left ? 'Tap each hidden answer to reveal it, one at a time. They score nothing.' : 'Every answer is on the board.'}</p>
-   <button class="primary" data-act="next">${H.ri + 1 >= G.rounds.length ? 'On to fast money →' : 'Next round →'}</button>`;
+   <button class="primary" data-act="next">${H.ri + 1 >= G.rounds.length ? 'Show the winner →' : 'Next round →'}</button>
+   ${H.mode === 'end' ? '<button class="gold wide" data-act="newmatch">Start another game</button>' : ''}`;
  }
  return `<div class="phase">${steps}${body}</div>`;
 }
@@ -978,6 +1006,7 @@ function playHTML(){
    <div class="bank"><span class="lbl">${H.awarded ? 'Banked to ' + esc(G.teams[H.bankTo]) : 'Bank' + (r.m > 1 ? ' ×' + r.m : '')}</span><b>${curBank()}</b></div>
    <div class="scores">${[0,1].map(t => `<div class="sc ${(H.phase === 'done' ? H.bankTo : H.phase === 'steal' ? 1 - H.ctrl : H.phase === 'faceoff' ? -1 : H.phase === 'choose' ? H.foWin : H.ctrl) === t ? 'sel' : ''}"><span>${esc(G.teams[t])}</span><b>${H.scores[t]}</b><div class="adj">${[-10,-1,1,10].map(d => `<button data-act="adj" data-i="${t}" data-j="${d}" aria-label="${d > 0 ? 'Add' : 'Take'} ${Math.abs(d)}">${d > 0 ? '+' + d : '−' + (-d)}</button>`).join('')}</div></div>`).join('')}</div>
    <button class="ghost sm" data-act="resetround">Restart this round</button>
+   <button class="ghost sm" data-act="newmatch">New game…</button>
   </section>
  </div>${sheetHTML()}`;
 }
@@ -1012,11 +1041,12 @@ function libHTML(){
 function editHTML(){
  return `<section class="ed">
  <h2>Game</h2>
- ${G.title === SAMPLE.title ? '<p class="hint">The Christmas game is a sample: its survey numbers are made up. Edit it, paste your own, or start a blank game.</p>' : ''}
  <label>Title<input data-f="title" value="${esc(G.title)}"></label>
  <div class="two">${[0,1].map(i => `<label>Team ${i+1}<input data-f="team" data-i="${i}" value="${esc(G.teams[i])}"></label>`).join('')}</div>
+ <h2>Ready-made games</h2>
+ ${SETS.map(s => `<div class="libi"><span>${esc(s.title)}${G.set === s.set ? ' <i>(open)</i>' : ''}<br><i>${s.rounds.length} rounds</i></span><button class="sm" data-act="useset" data-v="s${s.set}">Load</button></div>`).join('')}
  <h2>Library</h2>
- <div class="row"><button class="gold" data-act="save">Save to library</button><button data-act="newg">New blank game</button><button data-act="sample">Load the sample</button></div>
+ <div class="row"><button class="gold" data-act="save">Save to library</button><button data-act="newg">New blank game</button></div>
  <div id="libl">${libHTML()}</div>
  <h2>Rounds</h2>
  <p class="hint">Up to 8 answers a round, highest points first. Edits to the live round show on the TV straight away.</p>
@@ -1025,10 +1055,8 @@ function editHTML(){
   ${ansRows(r.a, i, 'a')}
   <div class="row"><button class="sm" data-act="adda" data-i="${i}" ${r.a.length >= 8 ? 'disabled' : ''}>+ Answer</button><button class="sm" data-act="sorta" data-i="${i}">Sort by points</button><span class="hint">Survey total ${r.a.reduce((s,a) => s + num(a[1]), 0)}</span></div></div>`).join('')}
  <button data-act="addr">+ Add round</button>
- <h2>Fast money</h2>
- ${G.fm.map((f,i) => `<div class="card"><b>Question ${i+1}</b><input data-f="fq" data-i="${i}" value="${esc(f.q)}" placeholder="Name something…" aria-label="Fast money question ${i+1}">${ansRows(f.a, i, 'f')}<div class="row"><button class="sm" data-act="fadda" data-i="${i}" ${f.a.length >= 8 ? 'disabled' : ''}>+ Answer</button></div></div>`).join('')}
  <h2>Paste questions</h2>
- <p class="hint">One question per line: <code>Question | Answer 40 | Answer 25 | …</code>. Start a line with <code>x2:</code> or <code>x3:</code> for double or triple points, or <code>FM:</code> for fast money. Answers without numbers get points filled in.</p>
+ <p class="hint">One question per line: <code>Question | Answer 40 | Answer 25 | …</code>. Start a line with <code>x2:</code> or <code>x3:</code> for double or triple points. Answers without numbers get points filled in.</p>
  <textarea id="bulk" rows="7" placeholder="Name a fruit | Apple 40 | Banana 25 | Orange 15"></textarea>
  <div class="row"><button class="gold" data-act="import">Replace questions with this</button><button data-act="exporttxt">Show current as text</button><button data-act="copytxt">Copy</button></div>
  </section>`;
@@ -1112,10 +1140,13 @@ function popFor(){
    <button class="gold wide" data-act="prizeok">Give them the prize</button><button class="ghost wide" data-act="prizecancel">Cancel</button>`};
  }
  if(tab !== 'play' && tab !== 'fm') return null;
- if(!H.started) return {key: 'names', html: `<p class="lbl">New game</p><h3>Who's playing?</h3>
-   <p class="hint">Name the two teams. You can change them later in Edit.</p>
+ if(!H.started || H.asking){ const nx = H.asking && G.set ? 's' + (G.set % SETS.length + 1) : G.set ? 's' + G.set : 'cur';
+  const own = !SETS.some(s => qKey(s) === qKey(G));
+  const o = (v, l, s) => `<option value="${esc(v)}" ${s ? 'selected' : ''}>${esc(l)}</option>`;
+  return {key: 'names' + (H.asking ? 'n' : ''), html: `<p class="lbl">New game</p><h3>Who's playing?</h3>
+   <label class="tnl">Questions<select id="gpick">${own ? o('cur', G.title + ' (open now)', !H.asking || !G.set) : ''}${SETS.map(s => o('s' + s.set, s.title, !(own && (!H.asking || !G.set)) && nx === 's' + s.set)).join('')}${libDocs.filter(d => d.id !== G.id).map(d => o('l' + d.id, d.title)).join('')}</select></label>
    ${[0,1].map(i => `<label class="tnl">Team ${i+1}<input id="tn${i}" value="${esc(T[i])}" maxlength="40" autocomplete="off"></label>`).join('')}
-   <button class="gold wide" data-act="startgame">Start the game</button>`};
+   <button class="gold wide" data-act="startgame">Start the game</button>${H.asking ? '<p class="hint">Scores start again from 0.</p><button class="ghost wide" data-act="newcancel">Cancel</button>' : ''}`}; }
  if(tab === 'fm'){
   if(H.fm.won && !H.ack.fmwin) return {key: 'fmwin', html: `<p class="lbl">Fast money</p><h3>${fmTotal()} points: they did it!</h3>
    <p class="hint">200 or more wins the big prize.</p>
@@ -1139,7 +1170,7 @@ function popFor(){
   return {key: 'done', html: `<p class="lbl">Round ${H.ri + 1} over</p><h3>${nm(H.bankTo)} win ${H.banked} points</h3>
    <p class="hint">Scores: ${nm(0)} ${H.scores[0]} · ${nm(1)} ${H.scores[1]}</p>
    ${left ? '<p class="hint">Close this, then tap each hidden answer to reveal it one at a time. They score nothing.</p><button class="gold wide" data-act="ack" data-v="done">Reveal the rest one by one</button>' : ''}
-   <button class="${left ? '' : 'gold '}wide" data-act="donenext">${last ? 'On to fast money →' : 'Next round →'}</button>`}; }
+   <button class="${left ? '' : 'gold '}wide" data-act="donenext">${last ? 'Show the winner →' : 'Next round →'}</button>`}; }
  return null;
 }
 let popKey = '';
@@ -1182,15 +1213,16 @@ function renderPill(){ const p = $('#tvpill'); p.textContent = !roomOk ? (SA ? '
 
 function initHost(){
  hostOn = true;
- G = norm(ls.get('ff_game') || clone(SAMPLE));
- const h = ls.get('ff_live'); H = Object.assign(fresh(), h && typeof h === 'object' ? h : {}); H.fx = null;
+ G = norm(ls.get('ff_game') || clone(SETS[0]));
+ const h = ls.get('ff_live'); H = Object.assign(fresh(), h && typeof h === 'object' ? h : {}); H.fx = null; H.asking = false;
  H.ri = Math.min(Math.max(0, num(H.ri)), G.rounds.length - 1);
  if(!['faceoff','choose','play','steal','done'].includes(H.phase)) H.phase = H.awarded ? 'done' : 'faceoff';
  if(!Array.isArray(H.who)) H.who = []; if(!Array.isArray(H.fo)) H.fo = [null, null];
  if(!H.ack || typeof H.ack !== 'object') H.ack = {};
  if(typeof H.qOn !== 'boolean') H.qOn = H.phase !== 'faceoff' || H.rev.some(Boolean) || H.fo.some(x => x != null);
  if(typeof H.started !== 'boolean') H.started = !!(H.scores[0] || H.scores[1] || H.ri > 0 || H.rev.some(Boolean));
- tab = ['play','fm','edit','tv','prizes'].includes(ls.get('ff_tab')) ? ls.get('ff_tab') : 'play';
+ if(H.mode === 'fm') H.mode = 'title'; if(H.prevMode === 'fm') H.prevMode = 'title';
+ tab = ['play','edit','tv','prizes'].includes(ls.get('ff_tab')) ? ls.get('ff_tab') : 'play';
  phoneSnd = !!ls.get('ff_snd');
  pvOn = ls.get('ff_pv') !== false; pvBuild();
  renderHost(true); updatePv(Object.assign(pub(), {fx: null}));
