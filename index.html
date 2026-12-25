@@ -432,10 +432,10 @@ i{color:var(--mute)}
 .bigx.show{animation:bx 1.5s ease-out forwards}
 @keyframes bx{0%{opacity:0;transform:scale(2.2)}12%{opacity:1;transform:scale(1)}75%{opacity:1}100%{opacity:0}}
 .m-title,.m-end,.m-wait{place-items:center;align-content:center;text-align:center}
-.mq{position:relative;padding:calc(5*var(--u)) calc(9*var(--u));border:calc(1.2*var(--u)) solid var(--gold);border-radius:50%/40%;background:#040b33;box-shadow:0 0 calc(9*var(--u)) rgba(255,200,61,.45)}
+.mq{position:relative;width:fit-content;margin:0 auto;padding:calc(6*var(--u)) calc(16*var(--u)) calc(7*var(--u));border:calc(1.2*var(--u)) solid var(--gold);border-radius:50%/40%;background:#040b33;box-shadow:0 0 calc(9*var(--u)) rgba(255,200,61,.45)}
 .mq::after{content:"";position:absolute;inset:calc(1.6*var(--u));border-radius:inherit;border:calc(.9*var(--u)) dotted #fff4c2;animation:bulbs 1.2s steps(2) infinite}
 @keyframes bulbs{50%{border-color:#ffc83d}}
-.mq h1{margin:0;font:400 calc(13*var(--u))/1 Anton,sans-serif;text-shadow:0 calc(1*var(--u)) 0 #c2410c;text-wrap:balance;max-width:calc(80*var(--vw))}
+.mq h1{margin:0;font:400 calc(13*var(--u))/1.28 Anton,sans-serif;text-shadow:0 calc(1*var(--u)) 0 #c2410c;text-wrap:balance;max-width:calc(52*var(--vw))}
 .vs{margin-top:calc(7*var(--vh));display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:calc(4*var(--u));align-items:center;width:min(100%,calc(90*var(--vw)));font:400 calc(10*var(--u))/1.05 Anton,sans-serif;text-transform:uppercase;letter-spacing:.02em;text-shadow:0 calc(.6*var(--u)) 0 rgba(0,0,0,.35)}
 .vs span{overflow-wrap:anywhere}
 .vs span:first-child{text-align:right}
@@ -571,21 +571,21 @@ const mlabel = m => m === 3 ? 'Triple points' : m === 2 ? 'Double points' : 'Sin
 const XSVG = '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M20 20 80 80M80 20 20 80" stroke="#fff" stroke-width="28" stroke-linecap="round"/><path d="M20 20 80 80M80 20 20 80" stroke="#e11d2e" stroke-width="17" stroke-linecap="round"/></svg>';
 
 const SETS = [
- {set:1, title:"Kalėdinis žaidimas 1", rounds:[
+ {set:1, title:"Kalėdinė Šeimų Dvikova 1", rounds:[
   {q:"Ką žmonės deda ant sniego senio?", en:"What do people put on a snowman?", m:1, a:[["Kibirą", 43, "Bucket"], ["Morką", 25, "Carrot"], ["Kepurę", 15, "Hat"], ["Puodą", 6, "Pot"], ["Šaliką", 3, "Scarf"], ["Šakas", 2, "Branches"]]},
   {q:"Kas asocijuojasi su Kalėdų Seneliu?", en:"What do you associate with Santa Claus?", m:1, a:[["Dovanos", 27, "Gifts"], ["Barzda", 25, "Beard"], ["Elniai/rogės", 18, "Reindeer/sleigh"], ["Kostiumas", 9, "Costume"], ["Elfai", 5, "Elves"]]},
   {q:"Kam sunkiausia išrinkti dovaną?", en:"Who is the hardest person to choose a gift for?", m:1, a:[["Antrai pusei", 33, "Other half"], ["Vaikams", 27, "Children"], ["Tėvams", 15, "Parents"], ["Broliui/sesei", 5, "Brother/sister"], ["Marčiai/žentui", 5, "Daughter-in-law/son-in-law"], ["Sau", 5, "Myself"], ["Uošviams", 2, "Parents-in-law"]]},
   {q:"Su kuo asocijuojasi Kūčios?", en:"What do you associate with Kūčios (Christmas Eve)?", m:2, a:[["Kūčiukai", 29, "Christmas Eve biscuits"], ["Šeima", 24, "Family"], ["Silkė", 11, "Herring"], ["Kalėdaičiai", 7, "Christmas wafers"], ["Valgymas", 5, "Eating"], ["Eglutė", 4, "Christmas tree"], ["Kalėdos", 4, "Christmas"], ["Ramybė", 4, "Peace and calm"]]},
   {q:"Kalėdinių salotų ingredientas", en:"An ingredient in a Christmas salad", m:3, a:[["Žirneliai", 20, "Peas"], ["Bulvės", 14, "Potatoes"], ["Majonezas", 13, "Mayonnaise"], ["Silkė", 11, "Herring"], ["Burokėlis", 8, "Beetroot"], ["Grybai", 6, "Mushrooms"], ["Pupelės", 5, "Beans"], ["Kiaušinis", 4, "Egg"]]}
  ]},
- {set:2, title:"Kalėdinis žaidimas 2", rounds:[
+ {set:2, title:"Kalėdinė Šeimų Dvikova 2", rounds:[
   {q:"Be Kalėdų Senelio, įvardykite kalėdinį personažą", en:"Other than Santa Claus, name a Christmas character", m:1, a:[["Snieguolė", 28, "Snow Maiden"], ["Elnias", 24, "Reindeer"], ["Grinčas", 10, "The Grinch"], ["Sniego senis", 9, "Snowman"], ["Nykštukai", 7, "Gnomes"]]},
   {q:"Ką žmonės daro, kai iškrenta pirmas sniegas?", en:"What do people do when the first snow falls?", m:1, a:[["Džiaugiasi", 33, "Rejoice"], ["Lipdo", 16, "Build snowmen"], ["Mėto gniūžtes", 11, "Throw snowballs"], ["Fotografuoja", 7, "Take photos"], ["Dalijasi internete", 5, "Share it online"], ["Kasa sniegą", 4, "Shovel snow"], ["Grožisi", 3, "Admire it"], ["Keikiasi", 3, "Swear"]]},
   {q:"Ką žmonės pirmiausia daro Kalėdų rytą?", en:"What do people do first on Christmas morning?", m:1, a:[["Džiaugiasi dovanomis", 25, "Enjoy their gifts"], ["Ieško dovanų", 20, "Look for gifts"], ["Valgo", 10, "Eat"], ["Atsikelia", 8, "Get up"], ["Eina į bažnyčią", 8, "Go to church"], ["Sveikina vieni kitus", 7, "Greet each other"], ["Ilgai miega", 4, "Sleep in"], ["Prausiasi", 4, "Wash"]]},
   {q:"Įvardykite patiekalą, kuris būna ant Kūčių stalo", en:"Name a dish served at the Kūčios (Christmas Eve) table", m:2, a:[["Kūčiukai", 42, "Christmas Eve biscuits"], ["Silkė", 37, "Herring"], ["Kalėdaitis", 8, "Christmas wafer"], ["Aguonpienis", 3, "Poppy seed milk"], ["Kisielius", 3, "Kissel (berry drink)"], ["Žuvis", 3, "Fish"]]},
   {q:"Dovana, kurios žmonės nemėgsta gauti", en:"A gift people don't like receiving", m:3, a:[["Indai", 15, "Dishes"], ["Rūbai", 10, "Clothes"], ["Suvenyrai", 8, "Souvenirs"], ["Knyga", 7, "Book"], ["Vonios reikmenys", 6, "Bath products"], ["Patalynė", 5, "Bedding"], ["Žvakė", 5, "Candle"]]}
  ]},
- {set:3, title:"Kalėdinis žaidimas 3", rounds:[
+ {set:3, title:"Kalėdinė Šeimų Dvikova 3", rounds:[
   {q:"Kaip galėtumėte pralinksminti vaiką?", en:"How could you cheer up a child?", m:1, a:[["Grimasomis", 25, "Funny faces"], ["Žaidimais", 15, "Games"], ["Juoku", 9, "Laughter"], ["Kalbinimu", 9, "Talking to them"], ["Kutenimu", 8, "Tickling"], ["Saldumynais", 6, "Sweets"], ["Dainomis", 4, "Songs"]]},
   {q:"Šalis, kurioje per Kalėdas oras kaip pas mus vasarą", en:"A country where the weather at Christmas is like our summer", m:1, a:[["Australija", 37, "Australia"], ["Egiptas", 15, "Egypt"], ["Ispanija", 9, "Spain"], ["JAV", 8, "USA"], ["Graikija", 5, "Greece"]]},
   {q:"Ką veikiate gruodžio 24 dieną?", en:"What do you do on 24 December?", m:1, a:[["Gaminu", 28, "Cook"], ["Švenčiu", 26, "Celebrate"], ["Valgau", 19, "Eat"], ["Būnu su šeima", 6, "Spend time with family"], ["Meldžiuosi", 5, "Pray"], ["Ilsiuosi", 4, "Rest"], ["Pakuoju dovanas", 3, "Wrap gifts"], ["Puošiu eglutę", 2, "Decorate the tree"]]},
@@ -734,7 +734,7 @@ const sm = (a, c = '') => a && a[2] ? `<small class="ae ${c}" lang="en">${esc(a[
 function norm(g){
  g = g && typeof g === 'object' ? g : clone(SETS[0]);
  const ans = (list, q) => (Array.isArray(list) ? list : []).slice(0,8).map(x => [String((x||[])[0] ?? ''), num((x||[])[1]), typeof (x||[])[2] === 'string' ? x[2] : enAns(q, String((x||[])[0] ?? ''))]);
- const out = {set: SETS.some(s => s.set === g.set) ? g.set : undefined, id: typeof g.id === 'string' ? g.id : undefined, title: String(g.title || 'Feud Night'),
+ const out = {set: SETS.some(s => s.set === g.set) ? g.set : undefined, id: typeof g.id === 'string' ? g.id : undefined, title: String(g.title || 'Feud Night').replace(/^Kalėdinis žaidimas (?=[123]$)/, 'Kalėdinė Šeimų Dvikova '),
   teams: [0,1].map(i => String((g.teams||[])[i] || ('Team ' + 'AB'[i]))),
   rounds: (Array.isArray(g.rounds) ? g.rounds : []).map(r => ({q: String((r||{}).q || ''), en: enFor(r || {}), m: [1,2,3].includes(+(r||{}).m) ? +r.m : 1, a: ans((r||{}).a, String((r||{}).q || ''))})),
   fm: Array.from({length:5}, (_,i) => { const f = (Array.isArray(g.fm) ? g.fm[i] : null) || {}; return {q: String(f.q || ''), a: ans(f.a)}; })};
